@@ -18,6 +18,7 @@ CANONICAL_FILES = [
     "docs/INTELLIGENCE_FRAMEWORK.md",
     "docs/UI_CONTRACT.md",
     "docs/OBSERVABILITY_AND_DIAGNOSTICS.md",
+    "docs/STRATEGY_CATALOG.md",
 ]
 
 
@@ -26,9 +27,9 @@ def test_all_canonical_documents_exist() -> None:
     assert not missing, f"Отсутствуют канонические документы: {missing}"
 
 
-def test_canonical_document_count_is_12() -> None:
+def test_canonical_document_count_is_13() -> None:
     existing = [path for path in CANONICAL_FILES if (ROOT / path).is_file()]
-    assert len(existing) == 12
+    assert len(existing) == 13
 
 
 def test_canonical_markdown_code_fences_are_balanced() -> None:

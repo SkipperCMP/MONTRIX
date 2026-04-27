@@ -317,6 +317,119 @@ Operator должен видеть:
 Этот diagnostic surface не равен scanner runtime,
 signal ingestion runtime или execution-facing action surface.
 
+### VII-7. Primary Market Live Candles Diagnostics v1
+
+Начиная с `v0.4.24`, diagnostics layer обязан показывать candles truth
+для вкладки `Рынок` как отдельный read-only market visualization surface.
+
+Минимально required diagnostics:
+
+- selected symbol
+- active timeframe
+- candles status
+- candle count
+- source `binance_rest_ui_klines`
+- degraded/empty/disabled blocker reason
+- explicit `authority = none` / `execution_authority = none`
+
+Запрещено скрывать WebSocket worker, signed user data stream, BUY/SELL,
+recommendation, action preview, UI command path, order submit или execution authority
+за этим chart surface.
+
+### VII-8. Cockpit Open Instruments Diagnostics v1
+
+Начиная с `v0.4.25`, diagnostics layer обязан отличать открытые инструменты
+в `Кокпите` от позиций, сигналов и торговых намерений.
+
+Минимально required diagnostics:
+
+- active symbol
+- open symbols count
+- primary symbol marker
+- source `canonical operator market state`
+- explicit `workspace-state only`
+- explicit `authority = none` / `execution_authority = none`
+
+Запрещено скрывать recommendation, action preview, UI command path,
+order submit или execution authority за этим cockpit strip.
+
+### VII-9. Market Chart Observation Diagnostics v1
+
+Начиная с `v0.4.26`, diagnostics/explain layer обязан отличать
+chart observation от signal observation и торгового намерения.
+
+Минимально required diagnostics:
+
+- active symbol
+- active timeframe
+- candles status
+- candle count
+- last close/range/volume
+- freshness/source label
+- explicit `observation only`
+- explicit `authority = none` / `execution_authority = none`
+
+Запрещено скрывать scanner worker, signal ingestion runtime, recommendation,
+action preview, UI command path, order submit или execution authority
+за этим chart observation binding.
+
+### VII-10. Signal Observation Intake Diagnostics v1
+
+Начиная с `v0.4.27`, diagnostics/explain layer обязан показывать
+accepted/rejected fate для bounded market-derived observation intake.
+
+Минимально required diagnostics:
+
+- primary symbol
+- intake status
+- accepted/rejected counters
+- current intake status
+- freshness status
+- blockers / warnings
+- explicit `SignalIntakeService`
+- explicit `authority = none` / `execution_authority = none`
+
+Запрещено скрывать scanner worker, market-wide ingestion runtime, recommendation,
+action preview, UI command path, order submit или execution authority
+за этим signal intake binding.
+
+### VII-11. Recommendation Contracts Diagnostics v1
+
+Начиная с `v0.4.28`, diagnostics/explain layer обязан показывать
+recommendation context contract как read-only contract surface.
+
+Минимально required diagnostics:
+
+- contract status
+- context kind
+- allowed inputs count
+- forbidden outputs count
+- rule count
+- explicit `recommendation context ≠ order submit`
+- explicit `authority = none` / `execution_authority = none`
+
+Запрещено скрывать action preview, UI command path, order submit или execution authority
+за этим recommendation contract.
+
+### VII-12. Assisted Trading Foundation Diagnostics v1
+
+Начиная с `v0.5.0`, diagnostics/explain layer обязан показывать
+assisted trading foundation contract как read-only stage-entry surface.
+
+Минимально required diagnostics:
+
+- contract status
+- active assisted stage
+- mode
+- state-machine count
+- forbidden outputs count
+- rule count
+- explicit `confirm/cancel/submit unavailable`
+- explicit `authority = none` / `execution_authority = none`
+
+Запрещено скрывать confirm/cancel commands, execution intent, UI command path,
+order submit или execution authority за этим assisted foundation contract.
+
 ---
 
 ## VIII. Degraded / blocked / incompatible diagnostics

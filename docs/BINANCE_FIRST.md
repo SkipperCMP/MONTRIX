@@ -102,6 +102,22 @@ Binance фиксируется как первая целевая биржа, п
 Следовательно, future venue registry совместим с Binance-first,
 если он остаётся read-only foundation, а не hidden second execution path.
 
+### II-1-D. Primary Market Live Candles Surface v1
+
+Начиная с `v0.4.24`, первый боевой график MONTRIX строится от Binance Spot
+public market data endpoint `GET /api/v3/uiKlines`.
+
+Правила:
+
+- `uiKlines` используется только как read-only market-data source
+- UI запрашивает свечи только через MONTRIX backend endpoint
+- поддерживаемые ранние интервалы: `1m / 5m / 15m / 1h / 3h`
+- REST candles не считаются WebSocket stream candidate
+- REST candles не создают execution intent, order submit или exchange submit authority
+
+Следовательно, Binance-first график приближает продукт к реальному терминалу,
+но не расширяет торговую власть.
+
 ### II-2. Binance-first означает product priority
 Если есть конфликт приоритета между:
 - абстрактной многобиржевостью

@@ -38,6 +38,46 @@ TIME_SYNC_REPAIR_HINT_REQUIRED = (
     "Запустите repair-команду от имени администратора, затем повторите Binance runtime readiness-check."
 )
 
+SUPPORTED_UI_KLINE_INTERVALS = ("1m", "5m", "15m", "1h", "3h")
+DEFAULT_UI_KLINE_INTERVAL = "1m"
+DEFAULT_UI_KLINE_LIMIT = 120
+
+
+def _normalize_symbol(value: str) -> str:
+    normalized = "".join(ch for ch in value.upper() if ch.isalnum())
+    return normalized or "BTCUSDT"
+
+
+def _normalize_ui_kline_interval(value: str) -> str:
+    return value if value in SUPPORTED_UI_KLINE_INTERVALS else DEFAULT_UI_KLINE_INTERVAL
+
+
+def _normalize_ui_kline_limit(value: int | str | None) -> int:
+    try:
+        parsed = int(value) if value is not None else DEFAULT_UI_KLINE_LIMIT
+    except (TypeError, ValueError):
+        parsed = DEFAULT_UI_KLINE_LIMIT
+    return max(20, min(parsed, 240))
+
+
+def _ui_kline_to_chart_candle(symbol: str, interval: str, item: list[Any]) -> dict[str, Any]:
+    close_time_ms = int(item[6])
+    return {
+        "symbol": symbol,
+        "interval": interval,
+        "open_time_ms": int(item[0]),
+        "open_price": float(item[1]),
+        "high_price": float(item[2]),
+        "low_price": float(item[3]),
+        "close_price": float(item[4]),
+        "volume": float(item[5]),
+        "close_time_ms": close_time_ms,
+        "quote_volume": float(item[7]),
+        "trade_count": int(item[8]),
+        "is_closed": close_time_ms <= int(time.time() * 1000),
+        "source": "binance_rest_ui_klines",
+    }
+
 
 class Service:
     """Collect real Binance read-only runtime data through backend REST only."""
@@ -385,6 +425,101 @@ class Service:
             primary_symbol=self._settings.binance_primary_symbol,
             primary_reason=primary_reason,
         )
+
+    def collect_ui_klines_payload(
+        self,
+        *,
+        symbol: str,
+        interval: str,
+        limit: int | str | None = DEFAULT_UI_KLINE_LIMIT,
+    ) -> dict[str, Any]:
+        """Expose public Binance UI klines as a read-only chart payload for the desktop shell."""
+
+        normalized_symbol = _normalize_symbol(symbol)
+        normalized_interval = _normalize_ui_kline_interval(interval)
+        normalized_limit = _normalize_ui_kline_limit(limit)
+        checked_at = _utc_now()
+
+        if not self._settings.binance_read_only_runtime_enabled:
+            return {
+                "enabled": False,
+                "status": "disabled",
+                "mode": "read_only_rest_ui_klines",
+                "source": "modules.market.integrations.binance_ui_klines",
+                "symbol": normalized_symbol,
+                "interval": normalized_interval,
+                "limit": normalized_limit,
+                "updated_at": checked_at,
+                "candles": [],
+                "candle_count": 0,
+                "blockers": ["BINANCE_READ_ONLY_RUNTIME_DISABLED"],
+                "warnings": [],
+                "authority": "none",
+                "execution_authority": "none",
+                "recommendation": None,
+                "action_preview": None,
+                "order_submit": None,
+                "ui_command_path": None,
+            }
+
+        try:
+            payload = self._get_json(
+                "/api/v3/uiKlines",
+                params={
+                    "symbol": normalized_symbol,
+                    "interval": normalized_interval,
+                    "limit": normalized_limit,
+                },
+            )
+            if not isinstance(payload, list):
+                raise RuntimeError("BINANCE_UI_KLINES_PAYLOAD_INVALID")
+            candles = [
+                _ui_kline_to_chart_candle(normalized_symbol, normalized_interval, item)
+                for item in payload
+            ]
+        except RuntimeError as exc:
+            reason = str(exc) or "BINANCE_UI_KLINES_UNAVAILABLE"
+            return {
+                "enabled": True,
+                "status": "degraded",
+                "mode": "read_only_rest_ui_klines",
+                "source": "modules.market.integrations.binance_ui_klines",
+                "symbol": normalized_symbol,
+                "interval": normalized_interval,
+                "limit": normalized_limit,
+                "updated_at": checked_at,
+                "candles": [],
+                "candle_count": 0,
+                "blockers": [reason],
+                "warnings": [],
+                "authority": "none",
+                "execution_authority": "none",
+                "recommendation": None,
+                "action_preview": None,
+                "order_submit": None,
+                "ui_command_path": None,
+            }
+
+        return {
+            "enabled": True,
+            "status": "ready" if candles else "empty",
+            "mode": "read_only_rest_ui_klines",
+            "source": "modules.market.integrations.binance_ui_klines",
+            "symbol": normalized_symbol,
+            "interval": normalized_interval,
+            "limit": normalized_limit,
+            "updated_at": checked_at,
+            "candles": candles,
+            "candle_count": len(candles),
+            "blockers": [],
+            "warnings": ["REST_UI_KLINES_ONLY_NO_WEBSOCKET_STREAM"],
+            "authority": "none",
+            "execution_authority": "none",
+            "recommendation": None,
+            "action_preview": None,
+            "order_submit": None,
+            "ui_command_path": None,
+        }
 
     def collect_read_only_snapshot_payload(self) -> dict[str, Any]:
         return asdict(self.collect_read_only_snapshot())

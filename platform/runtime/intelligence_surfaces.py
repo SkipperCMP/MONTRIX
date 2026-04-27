@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from modules.external_intelligence.application.service import ExternalIntelligenceContourService
 from modules.intelligence.context.service import MarketContextService
-from modules.intelligence.explanation.service import IntelligenceDiagnosticsService, RankedOpportunityReadModelService
+from modules.intelligence.explanation.service import IntelligenceDiagnosticsService, RankedOpportunityReadModelService, RecommendationContextContractService
 from modules.signals.application.service import SignalObservationRuntimeService, SignalSourceReadinessService
 from modules.venues.application.service import VenueRegistryService
 
@@ -62,6 +62,34 @@ def build_intelligence_diagnostics_surface() -> dict:
             "Diagnostics surface is read-only and derived from ranked opportunity read model.",
             "No scanner worker is started by this runtime surface.",
             "Empty diagnostics means no signal source has produced ranked opportunities yet.",
+        ],
+    }
+
+
+def build_recommendation_contract_surface() -> dict:
+    """Build a read-only recommendation context contract without action authority."""
+
+    result = RecommendationContextContractService().build_read_only_contract()
+    read_model = result.to_read_model()
+
+    return {
+        "enabled": True,
+        "status": result.status,
+        "mode": "read_only_contract",
+        "source": "platform.runtime.intelligence_surfaces.recommendation_contracts",
+        "read_model": read_model.get("contract"),
+        "blockers": tuple(result.blockers),
+        "warnings": tuple(result.warnings),
+        "authority": "none",
+        "execution_authority": "none",
+        "recommendation": None,
+        "action_preview": None,
+        "order_submit": None,
+        "ui_command_path": None,
+        "notes": [
+            "Recommendation contracts are read-only explain/audit context, not trade advice.",
+            "No action preview, execution intent, order submit or UI command path is created.",
+            "Future assisted trading must pass a separate operator review/confirm gate.",
         ],
     }
 
@@ -145,10 +173,28 @@ def build_market_context_surface(runtime_context: dict | None = None) -> dict:
     }
 
 
-def build_signal_observation_runtime_surface() -> dict:
-    """Build a compact read-only signal observation runtime skeleton."""
+def build_signal_observation_runtime_surface(runtime_context: dict | None = None) -> dict:
+    """Build a compact read-only signal observation intake surface from current market truth."""
 
-    result = SignalObservationRuntimeService().build_runtime_skeleton()
+    runtime_context = runtime_context or {}
+    primary_symbol = str(runtime_context.get("primary_symbol") or "BTCUSDT")
+    markets = tuple(runtime_context.get("markets") or ())
+    primary_market = next((item for item in markets if item.get("symbol") == primary_symbol), None)
+    if primary_market is None and markets:
+        primary_market = markets[0]
+    received_at = (
+        runtime_context.get("health", {}).get("checked_at")
+        or runtime_context.get("time_sync", {}).get("synced_at")
+    )
+
+    result = SignalObservationRuntimeService().build_market_observation_intake(
+        primary_market=primary_market,
+        market_data_ok=bool(runtime_context.get("market_data_ok")),
+        time_sync_ok=bool((runtime_context.get("time_sync") or {}).get("time_sync_ok")),
+        primary_reason=str(runtime_context.get("primary_reason") or "NONE"),
+        primary_symbol=primary_symbol,
+        received_at=received_at,
+    )
     read_model = result.to_read_model()
 
     return {
@@ -166,9 +212,9 @@ def build_signal_observation_runtime_surface() -> dict:
         "order_submit": None,
         "ui_command_path": None,
         "notes": [
-            "Signal observation runtime remains skeleton-only in this stage.",
-            "No scanner worker or signal ingestion runtime is started by this surface.",
-            "Observation runtime does not create recommendation, action preview or execution authority.",
+            "Signal observation runtime binds one active market-derived observation into SignalIntakeService.",
+            "No scanner worker or market-wide signal ingestion runtime is started by this surface.",
+            "Observation intake does not create recommendation, action preview or execution authority.",
         ],
     }
 
@@ -254,9 +300,10 @@ def build_intelligence_runtime_surfaces(runtime_context: dict | None = None) -> 
     return {
         "ranked_opportunities": build_ranked_opportunity_surface(),
         "intelligence_diagnostics": build_intelligence_diagnostics_surface(),
+        "recommendation_contracts": build_recommendation_contract_surface(),
         "signal_source_readiness": build_signal_source_readiness_surface(runtime_context),
         "market_context": build_market_context_surface(runtime_context),
-        "signal_observation_runtime": build_signal_observation_runtime_surface(),
+        "signal_observation_runtime": build_signal_observation_runtime_surface(runtime_context),
         "external_intelligence_contour": build_external_intelligence_contour_surface(runtime_context),
         "venue_registry": build_venue_registry_surface(),
     }
@@ -266,7 +313,8 @@ def ensure_foundation_intelligence_runtime_surfaces(runtime_payload: dict | None
     """Backfill critical foundation surfaces when a caller assembles runtime payload in parts."""
 
     runtime_payload = runtime_payload or {}
-    runtime_payload.setdefault("signal_observation_runtime", build_signal_observation_runtime_surface())
+    runtime_payload.setdefault("recommendation_contracts", build_recommendation_contract_surface())
+    runtime_payload.setdefault("signal_observation_runtime", build_signal_observation_runtime_surface(runtime_payload))
     runtime_payload.setdefault("external_intelligence_contour", build_external_intelligence_contour_surface(runtime_payload))
     runtime_payload.setdefault("venue_registry", build_venue_registry_surface())
     return runtime_payload

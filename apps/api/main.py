@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
 
 from montrix_bootstrap import wire
 from platform.config.service import load_local_env
@@ -15,12 +16,23 @@ from platform.runtime.service import (
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         container = wire()
+        parsed_url = urlparse(self.path)
 
-        if self.path == "/healthz":
+        if parsed_url.path == "/healthz":
             self._write_json(200, {"status": "ok"})
             return
 
-        if self.path == "/api/runtime/binance-read-only":
+        if parsed_url.path == "/api/runtime/binance-market-candles":
+            query = parse_qs(parsed_url.query)
+            payload = container.binance_runtime_service.collect_ui_klines_payload(
+                symbol=query.get("symbol", [container.settings.binance_primary_symbol])[0],
+                interval=query.get("interval", ["1m"])[0],
+                limit=query.get("limit", ["120"])[0],
+            )
+            self._write_json(200, payload)
+            return
+
+        if parsed_url.path == "/api/runtime/binance-read-only":
             try:
                 payload = assemble_binance_read_only_runtime_payload(container)
                 self._write_json(200, payload)

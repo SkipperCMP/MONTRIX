@@ -484,6 +484,240 @@ def test_signal_source_readiness_surface_v1_is_read_only() -> None:
     assert "без запуска scanner worker, signal ingestion runtime, recommendation, action preview, UI command path или execution authority" in ssot_text
 
 
+def test_assisted_trading_foundation_contract_v1_opens_05x_without_command_authority() -> None:
+    operator_models_text = (ROOT / "modules" / "operator" / "application" / "models.py").read_text(encoding="utf-8")
+    operator_service_text = (ROOT / "modules" / "operator" / "application" / "service.py").read_text(encoding="utf-8")
+    runtime_service_text = (ROOT / "platform" / "runtime" / "service.py").read_text(encoding="utf-8")
+    shell_contract_text = (FRONTEND / "src" / "contracts" / "shell.ts").read_text(encoding="utf-8")
+    runtime_text = (FRONTEND / "src" / "shared" / "runtime-shell-data.ts").read_text(encoding="utf-8")
+    demo_text = (FRONTEND / "src" / "shared" / "demo-shell-data.ts").read_text(encoding="utf-8")
+    explain_text = (FRONTEND / "src" / "workspaces" / "ExplainWorkspace.tsx").read_text(encoding="utf-8")
+    architecture_text = (DOCS / "ARCHITECTURE.md").read_text(encoding="utf-8")
+    real_execution_text = (DOCS / "REAL_EXECUTION.md").read_text(encoding="utf-8")
+    observability_text = (DOCS / "OBSERVABILITY_AND_DIAGNOSTICS.md").read_text(encoding="utf-8")
+    roadmap_text = (DOCS / "PRODUCT_ROADMAP.md").read_text(encoding="utf-8")
+    ui_contract_text = (DOCS / "UI_CONTRACT.md").read_text(encoding="utf-8")
+    ssot_text = (DOCS / "SSOT.md").read_text(encoding="utf-8")
+
+    assert "class AssistedTradingFoundationContract" in operator_models_text
+    assert "class AssistedTradingFoundationResult" in operator_models_text
+    assert "class AssistedTradingFoundationService" in operator_service_text
+    assert "def build_foundation_contract" in operator_service_text
+    assert "assisted_stage_is_contract_only" in operator_service_text
+    assert "assisted_submit_forbidden_in_foundation" in operator_service_text
+    assert "build_assisted_trading_foundation_surface" in runtime_service_text
+    assert 'payload["assisted_trading_foundation"] = build_assisted_trading_foundation_surface()' in runtime_service_text
+    assert "type AssistedTradingFoundationSurface" in shell_contract_text
+    assert "assistedTradingFoundation: AssistedTradingFoundationSurface" in shell_contract_text
+    assert "type RuntimeAssistedTradingFoundationPayload" in runtime_text
+    assert "buildAssistedTradingFoundationSurface" in runtime_text
+    assert "assistedTradingFoundation," in runtime_text
+    assert "assistedTradingFoundation" in demo_text
+    assert "assistedTradingFoundation={assistedTradingFoundation}" in explain_text
+    assert "Контракт assisted trading" in explain_text
+    assert "confirm/cancel ещё закрыты" in explain_text
+    assert "Assisted Trading Foundation Contract v1" in architecture_text
+    assert "Assisted Trading Foundation Contract v1" in real_execution_text
+    assert "Assisted Trading Foundation Diagnostics v1" in observability_text
+    assert "Assisted Trading Foundation Contract v1" in ui_contract_text
+    assert "assisted trading foundation contract — ✅ foundation opened in `v0.5.0`" in roadmap_text
+    assert "0.5.x — Assisted Trading" in ssot_text
+    assert "confirm/cancel/submit остаются закрыты" in ssot_text
+    assert "order submit, UI command path или execution authority" in ssot_text
+
+
+def test_recommendation_contracts_and_04x_closure_v1_are_read_only() -> None:
+    models_text = (ROOT / "modules" / "intelligence" / "explanation" / "models.py").read_text(encoding="utf-8")
+    service_text = (ROOT / "modules" / "intelligence" / "explanation" / "service.py").read_text(encoding="utf-8")
+    intelligence_surfaces_text = (ROOT / "platform" / "runtime" / "intelligence_surfaces.py").read_text(encoding="utf-8")
+    shell_contract_text = (FRONTEND / "src" / "contracts" / "shell.ts").read_text(encoding="utf-8")
+    runtime_text = (FRONTEND / "src" / "shared" / "runtime-shell-data.ts").read_text(encoding="utf-8")
+    demo_text = (FRONTEND / "src" / "shared" / "demo-shell-data.ts").read_text(encoding="utf-8")
+    explain_text = (FRONTEND / "src" / "workspaces" / "ExplainWorkspace.tsx").read_text(encoding="utf-8")
+    architecture_text = (DOCS / "ARCHITECTURE.md").read_text(encoding="utf-8")
+    intelligence_text = (DOCS / "INTELLIGENCE_FRAMEWORK.md").read_text(encoding="utf-8")
+    observability_text = (DOCS / "OBSERVABILITY_AND_DIAGNOSTICS.md").read_text(encoding="utf-8")
+    roadmap_text = (DOCS / "PRODUCT_ROADMAP.md").read_text(encoding="utf-8")
+    ui_contract_text = (DOCS / "UI_CONTRACT.md").read_text(encoding="utf-8")
+    ssot_text = (DOCS / "SSOT.md").read_text(encoding="utf-8")
+
+    assert "class RecommendationContextContract" in models_text
+    assert "class RecommendationContextContractResult" in models_text
+    assert "class RecommendationContextContractService" in service_text
+    assert "def build_read_only_contract" in service_text
+    assert "recommendation_context_is_not_order" in service_text
+    assert "RECOMMENDATION_CONTEXT_NOT_TRADING_PERMISSION" in service_text
+    assert "build_recommendation_contract_surface" in intelligence_surfaces_text
+    assert '"recommendation_contracts": build_recommendation_contract_surface()' in intelligence_surfaces_text
+    assert "recommendationContract: RecommendationContractSurface" in shell_contract_text
+    assert "type RuntimeRecommendationContractPayload" in runtime_text
+    assert "buildRecommendationContractSurface" in runtime_text
+    assert "recommendationContract," in runtime_text
+    assert "recommendationContract" in demo_text
+    assert "recommendationContract={recommendationContract}" in explain_text
+    assert "Контракт recommendation context" in explain_text
+    assert "не приказ, не preview, не ордер" in explain_text
+    assert "Recommendation Contracts & 0.4.x Closure v1" in architecture_text
+    assert "Recommendation Contracts & 0.4.x Closure v1" in intelligence_text
+    assert "Recommendation Contracts Diagnostics v1" in observability_text
+    assert "Recommendation Contracts & 0.4.x Closure v1" in ui_contract_text
+    assert "recommendation contracts — ✅ foundation closed in `v0.4.28`" in roadmap_text
+    assert "0.4.x — Intelligence & Signal Foundation — closed" in ssot_text
+    assert "recommendation context ≠ order submit" in ssot_text
+    assert "Next: `v0.5.0 — Assisted Trading Foundation v1`" in ssot_text
+
+
+def test_signal_observation_intake_binding_v1_is_read_only() -> None:
+    signal_models_text = (ROOT / "modules" / "signals" / "application" / "models.py").read_text(encoding="utf-8")
+    signal_service_text = (ROOT / "modules" / "signals" / "application" / "service.py").read_text(encoding="utf-8")
+    intelligence_surfaces_text = (ROOT / "platform" / "runtime" / "intelligence_surfaces.py").read_text(encoding="utf-8")
+    runtime_text = (FRONTEND / "src" / "shared" / "runtime-shell-data.ts").read_text(encoding="utf-8")
+    architecture_text = (DOCS / "ARCHITECTURE.md").read_text(encoding="utf-8")
+    intelligence_text = (DOCS / "INTELLIGENCE_FRAMEWORK.md").read_text(encoding="utf-8")
+    observability_text = (DOCS / "OBSERVABILITY_AND_DIAGNOSTICS.md").read_text(encoding="utf-8")
+    roadmap_text = (DOCS / "PRODUCT_ROADMAP.md").read_text(encoding="utf-8")
+    ui_contract_text = (DOCS / "UI_CONTRACT.md").read_text(encoding="utf-8")
+    ssot_text = (DOCS / "SSOT.md").read_text(encoding="utf-8")
+    canonical_docs_test = (ROOT / "tests" / "contract" / "test_canonical_docs.py").read_text(encoding="utf-8")
+    readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    assert "current_intake: SignalIntakeResult | None" in signal_models_text
+    assert "accepted_count: int = 0" in signal_models_text
+    assert "def build_market_observation_intake" in signal_service_text
+    assert "SignalIntakeService().ingest(observation)" in signal_service_text
+    assert "NO_SCANNER_WORKER" in signal_service_text
+    assert "NO_RECOMMENDATION_CONTRACT" in signal_service_text
+    assert "build_signal_observation_runtime_surface(runtime_context)" in intelligence_surfaces_text
+    assert "build_market_observation_intake" in intelligence_surfaces_text
+    assert "current_intake" in runtime_text
+    assert "SIGNAL INTAKE / СЕРВЕР" in runtime_text
+    assert "Signal Observation Intake Binding v1" in architecture_text
+    assert "Signal Observation Intake Binding v1" in intelligence_text
+    assert "Signal Observation Intake Diagnostics v1" in observability_text
+    assert "Signal Observation Intake Binding v1" in ui_contract_text
+    assert "signal observation intake binding — ✅ foundation closed in `v0.4.27`" in roadmap_text
+    assert "signal observation intake binding v1" in ssot_text
+    assert "bounded market-derived observation через `SignalIntakeService`" in ssot_text
+    assert "docs/STRATEGY_CATALOG.md" in canonical_docs_test
+    assert "test_canonical_document_count_is_13" in canonical_docs_test
+    assert "- **12 документов в каталоге `docs/`**" in readme_text
+
+
+def test_market_chart_observation_explain_binding_v1_is_read_only() -> None:
+    app_text = (FRONTEND / "src" / "app" / "App.tsx").read_text(encoding="utf-8")
+    shell_contract_text = (FRONTEND / "src" / "contracts" / "shell.ts").read_text(encoding="utf-8")
+    page_view_text = (FRONTEND / "src" / "workspaces" / "WorkspacePageView.tsx").read_text(encoding="utf-8")
+    market_workspace_text = (FRONTEND / "src" / "workspaces" / "MarketWorkspace.tsx").read_text(encoding="utf-8")
+    explain_text = (FRONTEND / "src" / "workspaces" / "ExplainWorkspace.tsx").read_text(encoding="utf-8")
+    architecture_text = (DOCS / "ARCHITECTURE.md").read_text(encoding="utf-8")
+    intelligence_text = (DOCS / "INTELLIGENCE_FRAMEWORK.md").read_text(encoding="utf-8")
+    observability_text = (DOCS / "OBSERVABILITY_AND_DIAGNOSTICS.md").read_text(encoding="utf-8")
+    roadmap_text = (DOCS / "PRODUCT_ROADMAP.md").read_text(encoding="utf-8")
+    ui_contract_text = (DOCS / "UI_CONTRACT.md").read_text(encoding="utf-8")
+    ssot_text = (DOCS / "SSOT.md").read_text(encoding="utf-8")
+
+    assert "type MarketChartObservationSurface" in shell_contract_text
+    assert "marketChartObservation" in app_text
+    assert "buildInitialMarketChartObservation" in app_text
+    assert "setMarketChartObservation" in app_text
+    assert "onChartObservationChange={setMarketChartObservation}" in app_text
+    assert "onChartObservationChange?: (observation: MarketChartObservationSurface) => void" in page_view_text
+    assert "marketChartObservation={marketChartObservation}" in page_view_text
+    assert "onChartObservationChange={onChartObservationChange}" in page_view_text
+    assert "buildMarketChartObservation" in market_workspace_text
+    assert "onChartObservationChange?.(buildMarketChartObservation" in market_workspace_text
+    assert "График / Наблюдение рынка" in explain_text
+    assert "recommendation, action preview и order submit отсутствуют" in explain_text
+    assert "Market Chart → Observation Explain Binding v1" in architecture_text
+    assert "Market Chart → Observation Explain Binding v1" in intelligence_text
+    assert "Market Chart Observation Diagnostics v1" in observability_text
+    assert "Market Chart → Observation Explain Binding v1" in ui_contract_text
+    assert "market chart observation explain binding — ✅ foundation closed in `v0.4.26`" in roadmap_text
+    assert "market chart observation explain binding v1" in ssot_text
+    assert "не создаёт сигнал, recommendation, action preview, order submit" in ssot_text
+
+
+def test_cockpit_open_instruments_strip_v1_is_read_only_workspace_state() -> None:
+    app_text = (FRONTEND / "src" / "app" / "App.tsx").read_text(encoding="utf-8")
+    shell_contract_text = (FRONTEND / "src" / "contracts" / "shell.ts").read_text(encoding="utf-8")
+    demo_text = (FRONTEND / "src" / "shared" / "demo-shell-data.ts").read_text(encoding="utf-8")
+    runtime_text = (FRONTEND / "src" / "shared" / "runtime-shell-data.ts").read_text(encoding="utf-8")
+    page_view_text = (FRONTEND / "src" / "workspaces" / "WorkspacePageView.tsx").read_text(encoding="utf-8")
+    cockpit_text = (FRONTEND / "src" / "workspaces" / "CockpitWorkspace.tsx").read_text(encoding="utf-8")
+    architecture_text = (DOCS / "ARCHITECTURE.md").read_text(encoding="utf-8")
+    observability_text = (DOCS / "OBSERVABILITY_AND_DIAGNOSTICS.md").read_text(encoding="utf-8")
+    roadmap_text = (DOCS / "PRODUCT_ROADMAP.md").read_text(encoding="utf-8")
+    ui_contract_text = (DOCS / "UI_CONTRACT.md").read_text(encoding="utf-8")
+    ssot_text = (DOCS / "SSOT.md").read_text(encoding="utf-8")
+
+    assert "openSymbols: string[]" in shell_contract_text
+    assert "OPEN_SYMBOLS_STORAGE_KEY" in app_text
+    assert "function readStoredOpenSymbols" in app_text
+    assert "function normalizeOpenSymbols" in app_text
+    assert "const openSymbols = addOpenSymbol(current.openSymbols, symbol)" in app_text
+    assert 'window.localStorage.setItem(OPEN_SYMBOLS_STORAGE_KEY, JSON.stringify(operatorMarketState.openSymbols))' in app_text
+    assert 'openSymbols: ["BTCUSDT"]' in demo_text
+    assert "openSymbols: snapshot.primary_symbol ? [snapshot.primary_symbol] : []" in runtime_text
+    assert "operatorMarketState={viewModel.operatorMarketState}" in page_view_text
+    assert "marketsWorkspace={viewModel.marketsWorkspace}" in page_view_text
+    assert "onOpenMarket={onOpenMarket}" in page_view_text
+    assert "function buildOpenMarketRows" in cockpit_text
+    assert "Кокпит / Открытые инструменты" in cockpit_text
+    assert "Открыть график" in cockpit_text
+    assert "onOpenMarket?.(row.symbol)" in cockpit_text
+    assert "BUY" not in cockpit_text
+    assert "SELL" not in cockpit_text
+    assert "Cockpit Open Instruments Strip v1" in architecture_text
+    assert "Cockpit Open Instruments Diagnostics v1" in observability_text
+    assert "Cockpit Open Instruments Strip v1" in ui_contract_text
+    assert "cockpit open instruments strip — ✅ foundation closed in `v0.4.25`" in roadmap_text
+    assert "cockpit open instruments strip v1" in ssot_text
+    assert "не создаёт позицию, сигнал, recommendation, action preview, order submit" in ssot_text
+
+
+def test_primary_market_live_candles_route_returns_payload_level_degraded_state() -> None:
+    api_text = (ROOT / "apps" / "api" / "main.py").read_text(encoding="utf-8")
+
+    assert 'parsed_url.path == "/api/runtime/binance-market-candles"' in api_text
+    assert "collect_ui_klines_payload" in api_text
+    assert "self._write_json(200, payload)" in api_text
+    assert 'self._write_json(200 if payload.get("status") == "ready" else 503, payload)' not in api_text
+
+
+def test_primary_market_live_candles_surface_v1_is_read_only() -> None:
+    api_text = (ROOT / "apps" / "api" / "main.py").read_text(encoding="utf-8")
+    binance_service_text = (ROOT / "modules" / "market" / "integrations" / "service.py").read_text(encoding="utf-8")
+    contracts_text = (FRONTEND / "src" / "contracts" / "shell.ts").read_text(encoding="utf-8")
+    demo_text = (FRONTEND / "src" / "shared" / "demo-shell-data.ts").read_text(encoding="utf-8")
+    market_workspace_text = (FRONTEND / "src" / "workspaces" / "MarketWorkspace.tsx").read_text(encoding="utf-8")
+    view_model_text = (FRONTEND / "src" / "shared" / "build-shell-view-model.ts").read_text(encoding="utf-8")
+    architecture_text = (DOCS / "ARCHITECTURE.md").read_text(encoding="utf-8")
+    binance_first_text = (DOCS / "BINANCE_FIRST.md").read_text(encoding="utf-8")
+    observability_text = (DOCS / "OBSERVABILITY_AND_DIAGNOSTICS.md").read_text(encoding="utf-8")
+    roadmap_text = (DOCS / "PRODUCT_ROADMAP.md").read_text(encoding="utf-8")
+    ui_contract_text = (DOCS / "UI_CONTRACT.md").read_text(encoding="utf-8")
+    ssot_text = (DOCS / "SSOT.md").read_text(encoding="utf-8")
+
+    assert "/api/runtime/binance-market-candles" in api_text
+    assert "/api/v3/uiKlines" in binance_service_text
+    assert "SUPPORTED_UI_KLINE_INTERVALS" in binance_service_text
+    assert "collect_ui_klines_payload" in binance_service_text
+    assert "type MarketCandleSurface" in contracts_text
+    assert "candles: MarketCandleSurface[]" in contracts_text
+    assert "MARKET_CANDLES" in demo_text
+    assert "fetch(`/api/runtime/binance-market-candles?${query.toString()}`)" in market_workspace_text
+    assert "Array.from({ length: 42 })" not in market_workspace_text
+    assert "setActiveTimeframe(tf)" in market_workspace_text
+    assert "selectedSymbol: focusedMarket.symbol" in view_model_text
+    assert "Primary Market Live Candles Surface v1" in architecture_text
+    assert "Primary Market Live Candles Surface v1" in binance_first_text
+    assert "Primary Market Live Candles Diagnostics v1" in observability_text
+    assert "Primary Market Live Candles Surface v1" in ui_contract_text
+    assert "primary market live candles surface — ✅ foundation closed in `v0.4.24`" in roadmap_text
+    assert "primary market live candles surface v1" in ssot_text
+    assert "без WebSocket worker, signed user data stream, BUY/SELL, action preview, order submit, UI command path или execution authority" in ssot_text
+
+
 def test_market_context_layer_v1_is_read_only() -> None:
     contracts_text = (FRONTEND / "src" / "contracts" / "shell.ts").read_text(encoding="utf-8")
     runtime_text = (FRONTEND / "src" / "shared" / "runtime-shell-data.ts").read_text(encoding="utf-8")

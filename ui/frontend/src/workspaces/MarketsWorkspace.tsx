@@ -195,6 +195,7 @@ export function MarketsWorkspace({
     primarySymbol: string | null;
     selectedSymbol: string | null;
     watchSymbols: string[];
+    openSymbols: string[];
     source: "runtime_default" | "local_operator_state";
   };
   onOpenMarket?: (symbol: string) => void;

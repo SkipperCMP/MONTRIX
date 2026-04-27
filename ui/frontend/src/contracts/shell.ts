@@ -36,6 +36,7 @@ export type OperatorMarketStateSurface = {
   primarySymbol: string | null;
   selectedSymbol: string | null;
   watchSymbols: string[];
+  openSymbols: string[];
   source: "runtime_default" | "local_operator_state";
 };
 
@@ -75,11 +76,27 @@ export type MarketsWorkspaceSurface = {
   degradedDetail: string;
 };
 
+export type MarketCandleSurface = {
+  openTimeMs: number;
+  closeTimeMs: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+  isClosed: boolean;
+};
+
 export type MarketWorkspaceSurface = {
   title: string;
   symbolLine: string;
+  selectedSymbol: string | null;
   timeframes: string[];
   activeTimeframe: string;
+  candles: MarketCandleSurface[];
+  candlesStatus: "ready" | "loading" | "degraded" | "empty" | "disabled";
+  candlesDetail: string;
+  candleSourceLabel: string;
   marketSummary: Array<[string, string]>;
 };
 
@@ -285,6 +302,51 @@ export type SignalObservationRuntimeSurface = {
   detail: string;
 };
 
+export type RecommendationContractSurface = {
+  title: string;
+  statusLabel: string;
+  statusTone?: Tone;
+  contextKindLabel: string;
+  allowedInputsLabel: string;
+  forbiddenOutputsLabel: string;
+  rulesLabel: string;
+  sourceLabel: string;
+  authorityLabel: string;
+  detail: string;
+};
+
+export type AssistedTradingFoundationSurface = {
+  title: string;
+  statusLabel: string;
+  statusTone?: Tone;
+  stageLabel: string;
+  modeLabel: string;
+  stateMachineLabel: string;
+  forbiddenOutputsLabel: string;
+  rulesLabel: string;
+  sourceLabel: string;
+  authorityLabel: string;
+  detail: string;
+};
+
+export type MarketChartObservationSurface = {
+  title: string;
+  statusLabel: string;
+  statusTone?: Tone;
+  symbol: string;
+  timeframe: string;
+  candleCount: number;
+  lastCloseLabel: string;
+  rangeLabel: string;
+  volumeLabel: string;
+  freshnessLabel: string;
+  sourceLabel: string;
+  authorityLabel: string;
+  detail: string;
+  blockers: string[];
+  warnings: string[];
+};
+
 export type ExternalIntelligenceSourceSurface = {
   itemId: string;
   label: string;
@@ -364,6 +426,8 @@ export type SystemStatusRailSurface = {
   signalSourceReadiness: SignalSourceReadinessSurface;
   marketContext: MarketContextSurface;
   signalObservationRuntime: SignalObservationRuntimeSurface;
+  recommendationContract: RecommendationContractSurface;
+  assistedTradingFoundation: AssistedTradingFoundationSurface;
   externalIntelligenceContour: ExternalIntelligenceContourSurface;
   venueRegistry: VenueRegistrySurface;
   journal: JournalSurface;

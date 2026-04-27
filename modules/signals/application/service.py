@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime
-from typing import Any
+from datetime import datetime, timezone
+from typing import Any, Mapping
 
 from modules.signals.application.models import (
     SignalIntakePolicy,
@@ -94,6 +94,66 @@ def _build_source_item(
         detail=detail,
         authority=SIGNAL_AUTHORITY_NONE,
     )
+
+
+def _build_observation_runtime_items(
+    *,
+    market_status: str,
+    market_reason: str,
+    market_detail: str,
+) -> tuple[SignalObservationRuntimeItem, ...]:
+    return (
+        SignalObservationRuntimeItem(
+            observation_class='market_observation',
+            label='Рыночные наблюдения',
+            status=market_status,
+            primary_reason=market_reason,
+            detail=market_detail,
+            authority=SIGNAL_AUTHORITY_NONE,
+        ),
+        SignalObservationRuntimeItem(
+            observation_class='strategy_observation',
+            label='Стратегические наблюдения',
+            status='waiting',
+            primary_reason='STRATEGY_SIGNAL_RUNTIME_NOT_CONFIGURED',
+            detail='Strategy-derived observations ожидают отдельный runtime patch без recommendation и execution authority.',
+            authority=SIGNAL_AUTHORITY_NONE,
+        ),
+        SignalObservationRuntimeItem(
+            observation_class='indicator_observation',
+            label='Индикаторные наблюдения',
+            status='waiting',
+            primary_reason='INDICATOR_SIGNAL_RUNTIME_NOT_CONFIGURED',
+            detail='Indicator-derived observations ожидают отдельный runtime patch без scanner worker.',
+            authority=SIGNAL_AUTHORITY_NONE,
+        ),
+        SignalObservationRuntimeItem(
+            observation_class='external_observation',
+            label='Внешние наблюдения',
+            status='skeleton_only',
+            primary_reason='EXTERNAL_INTELLIGENCE_SKELETON_ONLY',
+            detail='Внешний контур зафиксирован как skeleton-only observation layer без live wallet/profile ingestion.',
+            authority=SIGNAL_AUTHORITY_NONE,
+        ),
+    )
+
+
+def _market_value(market: Mapping[str, Any], key: str) -> float:
+    try:
+        return float(market.get(key) or 0.0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _market_text(market: Mapping[str, Any], key: str, fallback: str) -> str:
+    value = market.get(key)
+    if isinstance(value, str) and value.strip():
+        return value.strip()
+    return fallback
+
+
+def _utc_timestamp() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')
 
 
 def _parse_timestamp(value: str) -> datetime | None:
@@ -482,54 +542,141 @@ class SignalSourceReadinessService:
 
 
 class SignalObservationRuntimeService:
-    """Build a minimal read-only runtime skeleton for future signal observations."""
+    """Build read-only runtime surfaces for signal observations and bounded intake."""
 
     def build_runtime_skeleton(self) -> SignalObservationRuntimeResult:
         """Return read-only observation runtime classes without scanner or ingestion authority."""
 
-        items = (
-            SignalObservationRuntimeItem(
-                observation_class='market_observation',
-                label='Рыночные наблюдения',
-                status='foundation_ready',
-                primary_reason='MARKET_CONTEXT_FOUNDATION_READY',
-                detail='Market context и readiness foundation существуют, но signal observation runtime ещё не запущен.',
-                authority=SIGNAL_AUTHORITY_NONE,
-            ),
-            SignalObservationRuntimeItem(
-                observation_class='strategy_observation',
-                label='Стратегические наблюдения',
-                status='waiting',
-                primary_reason='STRATEGY_SIGNAL_RUNTIME_NOT_CONFIGURED',
-                detail='Strategy-derived observations ожидают отдельный runtime patch без recommendation и execution authority.',
-                authority=SIGNAL_AUTHORITY_NONE,
-            ),
-            SignalObservationRuntimeItem(
-                observation_class='indicator_observation',
-                label='Индикаторные наблюдения',
-                status='waiting',
-                primary_reason='INDICATOR_SIGNAL_RUNTIME_NOT_CONFIGURED',
-                detail='Indicator-derived observations ожидают отдельный runtime patch без scanner worker.',
-                authority=SIGNAL_AUTHORITY_NONE,
-            ),
-            SignalObservationRuntimeItem(
-                observation_class='external_observation',
-                label='Внешние наблюдения',
-                status='skeleton_only',
-                primary_reason='EXTERNAL_INTELLIGENCE_SKELETON_ONLY',
-                detail='Внешний контур зафиксирован как skeleton-only observation layer без live wallet/profile ingestion.',
-                authority=SIGNAL_AUTHORITY_NONE,
-            ),
-        )
-
         return SignalObservationRuntimeResult(
             status='skeleton_only',
             mode='skeleton_only',
-            items=items,
+            items=_build_observation_runtime_items(
+                market_status='foundation_ready',
+                market_reason='MARKET_CONTEXT_FOUNDATION_READY',
+                market_detail='Market context и readiness foundation существуют, но signal observation runtime ещё не запущен.',
+            ),
             blockers=(),
             warnings=('SIGNAL_OBSERVATION_RUNTIME_NOT_CONFIGURED',),
             next_action='Оставить observation runtime read-only до отдельного ingestion/runtime patch.',
             authority=SIGNAL_AUTHORITY_NONE,
+        )
+
+    def build_market_observation_intake(
+        self,
+        *,
+        primary_market: Mapping[str, Any] | None,
+        market_data_ok: bool,
+        time_sync_ok: bool,
+        primary_reason: str,
+        primary_symbol: str,
+        received_at: str | None = None,
+    ) -> SignalObservationRuntimeResult:
+        """Bind one active market observation into SignalIntakeService without scanner authority."""
+
+        normalized_symbol = _normalize_symbol(primary_symbol or 'BTCUSDT')
+        if not market_data_ok or primary_market is None:
+            reason = primary_reason or 'SIGNAL_INTAKE_MARKET_TRUTH_UNAVAILABLE'
+            return SignalObservationRuntimeResult(
+                status='waiting_for_market_truth',
+                mode='bounded_market_intake',
+                items=_build_observation_runtime_items(
+                    market_status='blocked',
+                    market_reason=reason,
+                    market_detail=f'{normalized_symbol}: market-derived intake ждёт подтверждённый Binance runtime market truth.',
+                ),
+                blockers=(reason,),
+                warnings=('SIGNAL_OBSERVATION_INTAKE_WAITING_FOR_MARKET_TRUTH',),
+                next_action='Подтвердить Binance market truth перед market-derived signal intake.',
+                authority=SIGNAL_AUTHORITY_NONE,
+                primary_symbol=normalized_symbol,
+                primary_reason=reason,
+            )
+
+        observed_at = _market_text(primary_market, 'updated_at', received_at or _utc_timestamp())
+        received_at = received_at or observed_at
+        last_price = _market_value(primary_market, 'last_price')
+        bid_price = _market_value(primary_market, 'bid_price')
+        ask_price = _market_value(primary_market, 'ask_price')
+        price_change_percent = _market_value(primary_market, 'price_change_percent')
+        quote_volume = _market_value(primary_market, 'quote_volume')
+        spread_abs = max(ask_price - bid_price, 0.0) if ask_price > 0 and bid_price > 0 else 0.0
+        mid_price = (ask_price + bid_price) / 2.0 if ask_price > 0 and bid_price > 0 else 0.0
+        spread_bps = (spread_abs / mid_price * 10_000.0) if mid_price > 0 else 0.0
+
+        observation = SignalObservation(
+            signal_id=f'binance_spot:{normalized_symbol}:market_observation_intake:{observed_at}',
+            source_id='binance_runtime_market_truth',
+            source_kind='market_derived',
+            signal_kind='market_observation',
+            symbol=normalized_symbol,
+            venue='binance_spot',
+            timeframe='tick',
+            observed_at=observed_at,
+            received_at=received_at,
+            direction='watch',
+            confidence=0.5,
+            strength=0.5,
+            risk_tier='minimal_risk',
+            features={
+                'last_price': last_price,
+                'bid_price': bid_price,
+                'ask_price': ask_price,
+                'spread_abs': spread_abs,
+                'spread_bps': spread_bps,
+                'price_change_percent_24h': price_change_percent,
+                'quote_volume_24h': quote_volume,
+                'time_sync_ok': time_sync_ok,
+            },
+            explanation_inputs=(
+                'BINANCE_RUNTIME_MARKET_TRUTH',
+                'PRIMARY_MARKET_ONLY',
+                'SIGNAL_INTAKE_SERVICE',
+                'NO_SCANNER_WORKER',
+                'NO_RECOMMENDATION_CONTRACT',
+            ),
+            warnings=() if time_sync_ok else ('BINANCE_TIME_SYNC_DEGRADED_FOR_SIGNAL_INTAKE',),
+            authority=SIGNAL_AUTHORITY_NONE,
+        )
+        intake = SignalIntakeService().ingest(observation)
+
+        if intake.accepted:
+            status = 'intake_degraded' if intake.warnings else 'intake_ready'
+            return SignalObservationRuntimeResult(
+                status=status,
+                mode='bounded_market_intake',
+                items=_build_observation_runtime_items(
+                    market_status='intake_accepted',
+                    market_reason='MARKET_OBSERVATION_INTAKE_ACCEPTED',
+                    market_detail=f'{normalized_symbol}: market-derived observation принят SignalIntakeService без scanner worker.',
+                ),
+                blockers=(),
+                warnings=tuple(dict.fromkeys((*intake.warnings, 'BOUNDED_MARKET_INTAKE_NO_SCANNER_WORKER'))),
+                next_action='Показывать accepted/rejected intake fate как read-only explain context; не создавать recommendation или order path.',
+                authority=SIGNAL_AUTHORITY_NONE,
+                primary_symbol=normalized_symbol,
+                primary_reason='MARKET_OBSERVATION_INTAKE_ACCEPTED',
+                current_intake=intake,
+                accepted_count=1,
+                rejected_count=0,
+            )
+
+        return SignalObservationRuntimeResult(
+            status='intake_rejected',
+            mode='bounded_market_intake',
+            items=_build_observation_runtime_items(
+                market_status='intake_rejected',
+                market_reason='MARKET_OBSERVATION_INTAKE_REJECTED',
+                market_detail=f'{normalized_symbol}: market-derived observation rejected by SignalIntakeService.',
+            ),
+            blockers=tuple(intake.blockers),
+            warnings=tuple(intake.warnings),
+            next_action='Починить rejected market observation payload до future recommendation contract.',
+            authority=SIGNAL_AUTHORITY_NONE,
+            primary_symbol=normalized_symbol,
+            primary_reason='MARKET_OBSERVATION_INTAKE_REJECTED',
+            current_intake=intake,
+            accepted_count=0,
+            rejected_count=1,
         )
 
 

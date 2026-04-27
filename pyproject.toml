@@ -4,7 +4,7 @@ build-backend = 'setuptools.build_meta'
 
 [project]
 name = 'montrix'
-version = '0.4.23'
+version = '0.5.0'
 description = 'Intelligent crypto trading terminal'
 readme = 'README.md'
 requires-python = '>=3.11'

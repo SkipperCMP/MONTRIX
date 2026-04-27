@@ -1116,6 +1116,118 @@ read-only intelligence boundary, а не через разрастание `plat
 Следовательно, `market_context` является operator guidance surface,
 а не analytics dashboard, scanner runtime или trading path.
 
+#### VII-17-B. Primary Market Live Candles Surface v1
+
+Начиная с `v0.4.24`, market workspace получает первый настоящий
+read-only chart surface: backend читает Binance REST `uiKlines` для выбранного
+оператором инструмента и таймфрейма, а UI отображает OHLCV-свечи вместо
+декоративного псевдографика.
+
+Этот surface:
+
+- использует локальный backend endpoint `/api/runtime/binance-market-candles`
+- поддерживает bounded intervals `1m / 5m / 15m / 1h / 3h`
+- выбирает symbol из уже существующего operator market state / вкладки `Рынки`
+- не даёт UI прямого Binance network path
+- не открывает WebSocket worker или signed user data stream
+- не создаёт BUY/SELL, recommendation, action preview, order submit или UI command path
+- не создаёт execution authority
+
+Следовательно, это market visualization truth, а не scanner runtime,
+strategy trigger или trading path.
+
+#### VII-17-C. Cockpit Open Instruments Strip v1
+
+Начиная с `v0.4.25`, `Кокпит` показывает открытые/активные инструменты
+как компактный workspace-state поверх canonical operator market state.
+
+Этот surface:
+
+- хранит `openSymbols` в root shell operator market state
+- строит строки из уже существующего `marketsWorkspace.rows`
+- отличает active symbol, primary symbol и open symbols
+- даёт быстрый переход к графику выбранного инструмента
+- не считает open instrument позицией или торговым намерением
+- не создаёт scanner, recommendation, action preview, order submit или UI command path
+- не создаёт execution authority
+
+Следовательно, это cockpit navigation/awareness surface,
+а не trading blotter, signal board или execution path.
+
+#### VII-17-D. Market Chart → Observation Explain Binding v1
+
+Начиная с `v0.4.26`, активный chart surface вкладки `Рынок`
+может передавать read-only `marketChartObservation` в root shell,
+а вкладка `Объяснение` может показывать, какой именно рынок сейчас объясняется.
+
+Этот binding:
+
+- берёт symbol и timeframe из active chart surface
+- берёт candle status/count/last close/range/volume из Binance REST UIKlines payload
+- показывает degraded/empty/disabled state как explain truth
+- остаётся workspace/explain binding, а не signal ingestion runtime
+- не создаёт scanner, recommendation, action preview, order submit или UI command path
+- не создаёт execution authority
+
+Следовательно, это explainability bridge между market visualization и operator explanation,
+а не trading path или signal scanner.
+
+#### VII-17-E. Signal Observation Intake Binding v1
+
+Начиная с `v0.4.27`, `signal_observation_runtime` может bind один bounded
+market-derived observation из текущего backend-owned market truth в уже существующий
+`SignalIntakeService`.
+
+Этот binding:
+
+- выбирает только active/primary market observation
+- использует текущий runtime `markets` payload
+- создаёт typed `SignalObservation` с `source_kind = market_derived`
+- пропускает observation через `SignalIntakeService`
+- показывает accepted/rejected fate, blockers/warnings и counters
+- сохраняет `authority = none` и `execution_authority = none`
+- не запускает scanner worker или market-wide ingestion runtime
+- не создаёт recommendation, action preview, order submit или UI command path
+- не создаёт execution authority
+
+Следовательно, это bounded intake proof, а не signal scanner,
+recommendation engine или trading path.
+
+#### VII-17-F. Recommendation Contracts & 0.4.x Closure v1
+
+Начиная с `v0.4.28`, MONTRIX фиксирует read-only recommendation context contract.
+Этот contract описывает, какие inputs могут участвовать в explain/audit context,
+и какие outputs запрещены.
+
+Contract:
+
+- допускает только explain/audit inputs: signal observation, ranked opportunities, market context, diagnostics и readiness
+- запрещает action preview, execution intent, order submit и UI command path
+- фиксирует `authority = none` и `execution_authority = none`
+- не создаёт торговую рекомендацию или приказ
+- закрывает `0.4.x — Intelligence & Signal Foundation`
+
+Следовательно, recommendation context остаётся объяснимым контекстом,
+а не trading path, strategy trigger или execution authority.
+
+#### VII-17-G. Assisted Trading Foundation Contract v1
+
+Начиная с `v0.5.0`, MONTRIX открывает стадию `0.5.x — Assisted Trading`
+через read-only assisted foundation contract.
+
+Contract:
+
+- фиксирует allowed inputs из operator request preview, manual confirm preview,
+  operator action flow preview, recommendation context и execution gate truth
+- фиксирует staged lifecycle как contract-only state machine
+- запрещает confirm command, cancel command, execution intent, order submit и UI command path
+- сохраняет `authority = none` и `execution_authority = none`
+- не добавляет POST endpoints или exchange submit
+- не создаёт hidden execution authority
+
+Следовательно, `v0.5.0` является stage-entry contract,
+а не assisted command path или execution path.
+
 #### VII-18. Signal Observation Runtime Skeleton v1
 
 Начиная с `v0.4.23`, intelligence runtime boundary может additionally surfaced

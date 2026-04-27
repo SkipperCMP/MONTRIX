@@ -1,4 +1,5 @@
 import type {
+  AssistedTradingFoundationSurface,
   CockpitProjectionsSurface,
   ExternalIntelligenceContourSurface,
   IntelligenceDiagnosticsSurface,
@@ -6,6 +7,7 @@ import type {
   PanelRow,
   RankedOpportunityItemSurface,
   RankedOpportunitiesSurface,
+  RecommendationContractSurface,
   ShellSurfaces,
   SignalObservationRuntimeSurface,
   SignalSourceReadinessItemSurface,
@@ -442,12 +444,31 @@ type RuntimeMarketContextPayload = {
 type RuntimeSignalObservationRuntimePayload = {
   enabled: boolean;
   status: string;
-  mode: "skeleton_only";
+  mode: string;
   source: string;
   read_model: {
     status: string;
     mode: string;
+    primary_symbol: string;
+    primary_reason: string;
     total_classes: number;
+    accepted_count: number;
+    rejected_count: number;
+    current_intake: {
+      accepted: boolean;
+      status: string;
+      freshness_status: string;
+      signal: {
+        symbol: string;
+        timeframe: string;
+        direction: string;
+        features: Record<string, string | number | boolean | null>;
+      } | null;
+      blockers: string[];
+      warnings: string[];
+      authority: "none";
+      execution_authority: "none";
+    } | null;
     items: Array<{
       observation_class: string;
       label: string;
@@ -460,6 +481,86 @@ type RuntimeSignalObservationRuntimePayload = {
     blockers: string[];
     warnings: string[];
     next_action: string;
+    authority: "none";
+    execution_authority: "none";
+    recommendation: null;
+    action_preview: null;
+    order_submit: null;
+    ui_command_path: null;
+  } | null;
+  blockers: string[];
+  warnings: string[];
+  authority: "none";
+  execution_authority: "none";
+  recommendation: null;
+  action_preview: null;
+  order_submit: null;
+  ui_command_path: null;
+};
+
+type RuntimeAssistedTradingFoundationPayload = {
+  enabled: boolean;
+  status: string;
+  mode: "read_only_contract";
+  source: string;
+  read_model: {
+    status: string;
+    stage: string;
+    mode: string;
+    primary_reason: string;
+    allowed_inputs: string[];
+    state_machine: string[];
+    forbidden_outputs: string[];
+    rules: Array<{
+      rule_id: string;
+      label: string;
+      status: string;
+      detail: string;
+      authority: "none";
+      execution_authority: "none";
+    }>;
+    blockers: string[];
+    warnings: string[];
+    authority: "none";
+    execution_authority: "none";
+    recommendation: null;
+    action_preview: null;
+    execution_intent: null;
+    order_submit: null;
+    ui_command_path: null;
+  } | null;
+  blockers: string[];
+  warnings: string[];
+  authority: "none";
+  execution_authority: "none";
+  recommendation: null;
+  action_preview: null;
+  execution_intent: null;
+  order_submit: null;
+  ui_command_path: null;
+};
+
+type RuntimeRecommendationContractPayload = {
+  enabled: boolean;
+  status: string;
+  mode: "read_only_contract";
+  source: string;
+  read_model: {
+    status: string;
+    primary_reason: string;
+    context_kind: string;
+    allowed_inputs: string[];
+    forbidden_outputs: string[];
+    rules: Array<{
+      rule_id: string;
+      label: string;
+      status: string;
+      detail: string;
+      authority: "none";
+      execution_authority: "none";
+    }>;
+    blockers: string[];
+    warnings: string[];
     authority: "none";
     execution_authority: "none";
     recommendation: null;
@@ -673,6 +774,8 @@ type RuntimeSnapshot = {
   signal_source_readiness?: RuntimeSignalSourceReadinessPayload;
   market_context?: RuntimeMarketContextPayload;
   signal_observation_runtime?: RuntimeSignalObservationRuntimePayload;
+  recommendation_contracts?: RuntimeRecommendationContractPayload;
+  assisted_trading_foundation?: RuntimeAssistedTradingFoundationPayload;
   external_intelligence_contour?: RuntimeExternalIntelligenceContourPayload;
   venue_registry?: RuntimeVenueRegistryPayload;
   intelligence_diagnostics?: RuntimeIntelligenceDiagnosticsPayload;
@@ -1440,13 +1543,22 @@ function observationStatusLabel(status: string): string {
     skeleton_only: "КАРКАС",
     foundation_ready: "ФУНДАМЕНТ",
     waiting: "ОЖИДАНИЕ",
+    waiting_for_market_truth: "ЖДЁТ РЫНОК",
+    intake_ready: "INTAKE ГОТОВ",
+    intake_degraded: "INTAKE ВНИМАНИЕ",
+    intake_accepted: "ПРИНЯТО",
+    intake_rejected: "БЛОК",
+    blocked: "БЛОК",
   };
   return labels[status] ?? "НЕТ ДАННЫХ";
 }
 
 function observationStatusTone(status: string): Tone {
-  if (status === "foundation_ready") {
+  if (status === "foundation_ready" || status === "intake_ready" || status === "intake_accepted") {
     return "good";
+  }
+  if (status === "intake_rejected" || status === "blocked") {
+    return "danger";
   }
   return "warn";
 }
@@ -1494,6 +1606,37 @@ function buildSignalObservationRuntimeFoundationSurface(): SignalObservationRunt
     sourceLabel: "ИСТОЧНИК: FOUNDATION / SIGNAL OBSERVATION RUNTIME",
     authorityLabel: "ТОЛЬКО ЧТЕНИЕ",
     detail: "Если отдельный server surface ещё не гидратился, экран показывает canonical foundation card без scanner worker, signal ingestion runtime и командного пути интерфейса.",
+  };
+}
+
+function buildRecommendationContractFoundationSurface(): RecommendationContractSurface {
+  return {
+    title: "Контракт recommendation context",
+    statusLabel: "НЕТ СЕРВЕРНЫХ ДАННЫХ",
+    statusTone: "warn",
+    contextKindLabel: "EXPLAIN ONLY",
+    allowedInputsLabel: "ожидает сервер",
+    forbiddenOutputsLabel: "order / action / command",
+    rulesLabel: "0 правил",
+    sourceLabel: "ИСТОЧНИК: FOUNDATION / RECOMMENDATION CONTRACT",
+    authorityLabel: "ТОЛЬКО ЧТЕНИЕ",
+    detail: "Recommendation contract ждёт server surface и не создаёт recommendation, action preview, order submit или execution authority.",
+  };
+}
+
+function buildAssistedTradingFoundationSurfaceFallback(): AssistedTradingFoundationSurface {
+  return {
+    title: "Контракт assisted trading",
+    statusLabel: "НЕТ СЕРВЕРНЫХ ДАННЫХ",
+    statusTone: "warn",
+    stageLabel: "0.5.x",
+    modeLabel: "CONTRACT ONLY",
+    stateMachineLabel: "0 состояний",
+    forbiddenOutputsLabel: "submit / command / authority",
+    rulesLabel: "0 правил",
+    sourceLabel: "ИСТОЧНИК: FOUNDATION / ASSISTED TRADING",
+    authorityLabel: "ТОЛЬКО ЧТЕНИЕ",
+    detail: "Assisted trading foundation ждёт server surface и не открывает confirm/cancel, execution intent или order submit.",
   };
 }
 
@@ -1615,6 +1758,15 @@ function buildSignalObservationRuntimeSurface(
     return buildSignalObservationRuntimeFoundationSurface();
   }
 
+  const intake = readModel.current_intake;
+  const signal = intake?.signal;
+  const features = signal?.features ?? {};
+  const price = typeof features.last_price === "number" ? ` · цена ${formatNumber(features.last_price, 4)}` : "";
+  const spread = typeof features.spread_bps === "number" ? ` · спред ${formatNumber(features.spread_bps, 2)} б.п.` : "";
+  const intakeDetail = signal
+    ? `${signal.symbol} · ${intake.accepted ? "ПРИНЯТО" : "БЛОК"} · ${signal.timeframe}${price}${spread}`
+    : readModel.next_action;
+
   return {
     title: "Наблюдения сигналов",
     statusLabel: observationStatusLabel(payload.status),
@@ -1628,9 +1780,98 @@ function buildSignalObservationRuntimeSurface(
       detail: item.detail,
       tone: observationStatusTone(item.status),
     })),
-    sourceLabel: "ИСТОЧНИК: СЕРВЕРНЫЙ КАРКАС НАБЛЮДЕНИЙ",
+    sourceLabel: "ИСТОЧНИК: SIGNAL INTAKE / СЕРВЕР",
     authorityLabel: "ТОЛЬКО ЧТЕНИЕ",
-    detail: readModel.next_action,
+    detail: `${intakeDetail} · принято ${readModel.accepted_count} / блок ${readModel.rejected_count}`,
+  };
+}
+
+function recommendationContractStatusLabel(status: string): string {
+  if (status === "contract_ready") {
+    return "КОНТРАКТ ГОТОВ";
+  }
+  if (status === "blocked") {
+    return "БЛОК";
+  }
+  return "НЕТ ДАННЫХ";
+}
+
+function recommendationContractStatusTone(status: string): Tone {
+  if (status === "contract_ready") {
+    return "good";
+  }
+  if (status === "blocked") {
+    return "danger";
+  }
+  return "warn";
+}
+
+function buildRecommendationContractSurface(
+  snapshot: RuntimeSnapshot,
+  fallback: ShellSurfaces,
+): RecommendationContractSurface {
+  const payload = snapshot.recommendation_contracts;
+  const readModel = payload?.read_model;
+  if (!payload || !readModel) {
+    return fallback.systemStatusRail.recommendationContract ?? buildRecommendationContractFoundationSurface();
+  }
+
+  return {
+    title: "Контракт recommendation context",
+    statusLabel: recommendationContractStatusLabel(payload.status),
+    statusTone: recommendationContractStatusTone(payload.status),
+    contextKindLabel: readModel.context_kind,
+    allowedInputsLabel: `${readModel.allowed_inputs.length} источников`,
+    forbiddenOutputsLabel: `${readModel.forbidden_outputs.length} запретов`,
+    rulesLabel: `${readModel.rules.length} правил`,
+    sourceLabel: "ИСТОЧНИК: СЕРВЕРНЫЙ RECOMMENDATION CONTRACT",
+    authorityLabel: "ТОЛЬКО ЧТЕНИЕ",
+    detail: `${readModel.primary_reason} · recommendation context не является приказом, action preview или order submit.`,
+  };
+}
+
+function assistedTradingStatusLabel(status: string): string {
+  if (status === "foundation_ready") {
+    return "FOUNDATION ГОТОВ";
+  }
+  if (status === "blocked") {
+    return "БЛОК";
+  }
+  return "НЕТ ДАННЫХ";
+}
+
+function assistedTradingStatusTone(status: string): Tone {
+  if (status === "foundation_ready") {
+    return "good";
+  }
+  if (status === "blocked") {
+    return "danger";
+  }
+  return "warn";
+}
+
+function buildAssistedTradingFoundationSurface(
+  snapshot: RuntimeSnapshot,
+  fallback: ShellSurfaces,
+): AssistedTradingFoundationSurface {
+  const payload = snapshot.assisted_trading_foundation;
+  const readModel = payload?.read_model;
+  if (!payload || !readModel) {
+    return fallback.systemStatusRail.assistedTradingFoundation ?? buildAssistedTradingFoundationSurfaceFallback();
+  }
+
+  return {
+    title: "Контракт assisted trading",
+    statusLabel: assistedTradingStatusLabel(payload.status),
+    statusTone: assistedTradingStatusTone(payload.status),
+    stageLabel: readModel.stage,
+    modeLabel: readModel.mode,
+    stateMachineLabel: `${readModel.state_machine.length} состояний`,
+    forbiddenOutputsLabel: `${readModel.forbidden_outputs.length} запретов`,
+    rulesLabel: `${readModel.rules.length} правил`,
+    sourceLabel: "ИСТОЧНИК: СЕРВЕРНЫЙ ASSISTED CONTRACT",
+    authorityLabel: "ТОЛЬКО ЧТЕНИЕ",
+    detail: `${readModel.primary_reason} · confirm/cancel/submit недоступны в v0.5.0.`,
   };
 }
 
@@ -2138,6 +2379,8 @@ export function buildRuntimeShellSurfaces(snapshot: RuntimeSnapshot): ShellSurfa
   const signalSourceReadiness = buildSignalSourceReadinessSurface(snapshot, fallback);
   const marketContext = buildMarketContextSurface(snapshot, fallback);
   const signalObservationRuntime = buildSignalObservationRuntimeSurface(snapshot, fallback);
+  const recommendationContract = buildRecommendationContractSurface(snapshot, fallback);
+  const assistedTradingFoundation = buildAssistedTradingFoundationSurface(snapshot, fallback);
   const externalIntelligenceContour = buildExternalIntelligenceContourSurface(snapshot, fallback);
   const venueRegistry = buildVenueRegistrySurface(snapshot, fallback);
   const primaryTicker = pickPrimaryTicker(snapshot);
@@ -2165,6 +2408,7 @@ export function buildRuntimeShellSurfaces(snapshot: RuntimeSnapshot): ShellSurfa
         primarySymbol: fallback.marketsWorkspace.selectedSymbol,
         selectedSymbol: fallback.marketsWorkspace.selectedSymbol,
         watchSymbols: [],
+        openSymbols: fallback.marketsWorkspace.selectedSymbol ? [fallback.marketsWorkspace.selectedSymbol] : [],
         source: "runtime_default",
       },
       marketsWorkspace: {
@@ -2246,6 +2490,8 @@ export function buildRuntimeShellSurfaces(snapshot: RuntimeSnapshot): ShellSurfa
         signalSourceReadiness,
         marketContext,
         signalObservationRuntime,
+        recommendationContract,
+        assistedTradingFoundation,
         externalIntelligenceContour,
         venueRegistry,
         journal: {
@@ -2307,6 +2553,7 @@ export function buildRuntimeShellSurfaces(snapshot: RuntimeSnapshot): ShellSurfa
       primarySymbol: snapshot.primary_symbol ?? null,
       selectedSymbol: snapshot.primary_symbol ?? null,
       watchSymbols: [],
+      openSymbols: snapshot.primary_symbol ? [snapshot.primary_symbol] : [],
       source: "runtime_default",
     },
     marketWorkspace: {
@@ -2436,6 +2683,11 @@ export function buildRuntimeShellSurfaces(snapshot: RuntimeSnapshot): ShellSurfa
       rankedOpportunities,
       signalSourceReadiness,
       marketContext,
+      signalObservationRuntime,
+      recommendationContract,
+      assistedTradingFoundation,
+      externalIntelligenceContour,
+      venueRegistry,
       journal: {
         ...fallback.systemStatusRail.journal,
         rows: buildRuntimeJournalRows(snapshot),

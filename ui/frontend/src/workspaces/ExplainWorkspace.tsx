@@ -1,4 +1,4 @@
-import type { SystemStatusRailSurface } from "../contracts/shell";
+import type { MarketChartObservationSurface, SystemStatusRailSurface } from "../contracts/shell";
 import {
   cardStyle,
   sectionTitleStyle,
@@ -240,16 +240,23 @@ function RankedOpportunitiesPanel({
 
 function FoundationContoursPanel({
   signalObservationRuntime,
+  recommendationContract,
+  assistedTradingFoundation,
   externalIntelligenceContour,
   venueRegistry,
 }: {
   signalObservationRuntime: SystemStatusRailSurface["signalObservationRuntime"];
+  recommendationContract: SystemStatusRailSurface["recommendationContract"];
+  assistedTradingFoundation: SystemStatusRailSurface["assistedTradingFoundation"];
   externalIntelligenceContour: SystemStatusRailSurface["externalIntelligenceContour"];
   venueRegistry: SystemStatusRailSurface["venueRegistry"];
 }) {
   const signalObservationValue = signalObservationRuntime.items[0]
     ? `${signalObservationRuntime.statusLabel} · ${signalObservationRuntime.totalClasses}`
     : signalObservationRuntime.statusLabel;
+
+  const recommendationContractValue = `${recommendationContract.statusLabel} · ${recommendationContract.rulesLabel}`;
+  const assistedFoundationValue = `${assistedTradingFoundation.statusLabel} · ${assistedTradingFoundation.rulesLabel}`;
 
   const externalContourValue = externalIntelligenceContour.items[0]
     ? `${externalIntelligenceContour.statusLabel} · ${externalIntelligenceContour.totalSources}`
@@ -263,7 +270,7 @@ function FoundationContoursPanel({
     <section
       style={{
         display: "grid",
-        gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+        gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
         gap: UNIFIED_WORKSPACE_PAGE_SHELL.pageGap,
         minWidth: 0,
         alignItems: "start",
@@ -272,19 +279,31 @@ function FoundationContoursPanel({
       <WorkspaceSignalBox
         title={signalObservationRuntime.title}
         value={signalObservationValue}
-        detail={signalObservationRuntime.detail}
+        detail="Только чтение · без сканера, рекомендации и пути ордера."
         tone={signalObservationRuntime.statusTone}
+      />
+      <WorkspaceSignalBox
+        title="Контракт recommendation context"
+        value={recommendationContractValue}
+        detail="Только чтение · не приказ, не preview, не ордер."
+        tone={recommendationContract.statusTone}
+      />
+      <WorkspaceSignalBox
+        title="Контракт assisted trading"
+        value={assistedFoundationValue}
+        detail="Только чтение · confirm/cancel ещё закрыты."
+        tone={assistedTradingFoundation.statusTone}
       />
       <WorkspaceSignalBox
         title={externalIntelligenceContour.title}
         value={externalContourValue}
-        detail={externalIntelligenceContour.detail}
+        detail="Только чтение · без внешней торговой власти."
         tone={externalIntelligenceContour.statusTone}
       />
       <WorkspaceSignalBox
         title={venueRegistry.title}
         value={venueRegistryValue}
-        detail={venueRegistry.detail}
+        detail="Только чтение · Binance остаётся рабочей биржей."
         tone={venueRegistry.statusTone}
       />
     </section>
@@ -293,18 +312,22 @@ function FoundationContoursPanel({
 
 export function ExplainWorkspace({
   surface,
+  marketChartObservation,
 }: {
   surface: SystemStatusRailSurface;
+  marketChartObservation?: MarketChartObservationSurface;
 }) {
-  const compactStatusLines = surface.statusLines.slice(0, 6);
-  const compactFacts = surface.explainFacts.slice(0, 4);
-  const compactPanels = surface.observabilityPanels.slice(0, 2);
-  const compactExplainBullets = surface.explainSummary.bullets.slice(0, 4);
+  const compactStatusLines = surface.statusLines.slice(0, 5);
+  const compactFacts = surface.explainFacts.slice(0, 3);
+  const compactPanels = surface.observabilityPanels.slice(0, 1);
+  const compactExplainBullets = surface.explainSummary.bullets.slice(0, 3);
   const diagnostics = surface.intelligenceDiagnostics;
   const rankedOpportunities = surface.rankedOpportunities;
   const signalSourceReadiness = surface.signalSourceReadiness;
   const marketContext = surface.marketContext;
   const signalObservationRuntime = surface.signalObservationRuntime;
+  const recommendationContract = surface.recommendationContract;
+  const assistedTradingFoundation = surface.assistedTradingFoundation;
   const externalIntelligenceContour = surface.externalIntelligenceContour;
   const venueRegistry = surface.venueRegistry;
 
@@ -402,6 +425,21 @@ export function ExplainWorkspace({
             />
           ))}
 
+          <WorkspaceSignalBox
+            title={marketChartObservation?.title ?? "График / Наблюдение рынка"}
+            value={
+              marketChartObservation
+                ? `${marketChartObservation.symbol} · ${marketChartObservation.timeframe} · ${marketChartObservation.statusLabel}`
+                : "ОЖИДАЕТ ГРАФИК"
+            }
+            detail={
+              marketChartObservation
+                ? `${marketChartObservation.candleCount} свечей · C ${marketChartObservation.lastCloseLabel} · диапазон ${marketChartObservation.rangeLabel} · ${marketChartObservation.authorityLabel}`
+                : "Explain ждёт первый read-only candles payload из вкладки Рынок; recommendation, action preview и order submit отсутствуют."
+            }
+            tone={marketChartObservation?.statusTone ?? "warn"}
+          />
+
           {compactPanels.map((panel) => (
             <WorkspaceSignalBox
               key={panel.title}
@@ -437,6 +475,8 @@ export function ExplainWorkspace({
 
       <FoundationContoursPanel
         signalObservationRuntime={signalObservationRuntime}
+        recommendationContract={recommendationContract}
+        assistedTradingFoundation={assistedTradingFoundation}
         externalIntelligenceContour={externalIntelligenceContour}
         venueRegistry={venueRegistry}
       />

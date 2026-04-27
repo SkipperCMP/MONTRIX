@@ -278,7 +278,7 @@ Roadmap определяет допустимую последовательно
 
 ---
 
-## 🚧 0.4.x — Intelligence & Signal Foundation
+## ✅ 0.4.x — Intelligence & Signal Foundation
 
 ### Цель
 Построить intelligence-layer как bounded context,
@@ -294,10 +294,8 @@ Roadmap определяет допустимую последовательно
 - explanation inputs — ✅ foundation closed in `v0.4.7`
 - intelligence audit trail — ✅ foundation closed in `v0.4.8`
 - ranked opportunity surfaces — ✅ foundation closed in `v0.4.9`
-- scanners / signal ingestion foundation
-- market context layer
-- recommendation contracts
-- ranked opportunity surfaces
+- signal observation intake binding — ✅ foundation closed in `v0.4.27`
+- recommendation contracts — ✅ foundation closed in `v0.4.28`
 - intelligence diagnostics — ✅ foundation closed in `v0.4.13`
 - diagnostics UI surface — ✅ foundation closed in `v0.4.14`
 - diagnostics UI Russian-first validation — ✅ foundation closed in `v0.4.15`
@@ -308,6 +306,10 @@ Roadmap определяет допустимую последовательно
 - time sync guard & repair assistant — ✅ foundation closed in `v0.4.20`
 - signal source readiness surface — ✅ foundation closed in `v0.4.21`
 - market context layer — ✅ foundation closed in `v0.4.22`
+- primary market live candles surface — ✅ foundation closed in `v0.4.24`
+- cockpit open instruments strip — ✅ foundation closed in `v0.4.25`
+- market chart observation explain binding — ✅ foundation closed in `v0.4.26`
+- signal observation intake binding — ✅ foundation closed in `v0.4.27`
 - signal observation runtime skeleton — ✅ foundation closed in `v0.4.23`
 - external intelligence contour foundation — ✅ foundation closed in `v0.4.23`
 - future venue registry foundation — ✅ foundation closed in `v0.4.23`
@@ -332,7 +334,12 @@ Roadmap определяет допустимую последовательно
 - time sync guard показывает offset/threshold/repair path без hidden OS mutation, UI command path или execution authority
 - signal source readiness surface показывает future source classes как ready / waiting / blocked / research_only без запуска scanner worker, signal ingestion runtime, recommendation, action preview, UI command path или execution authority
 - market context layer показывает regime / liquidity / volatility / spread / 24h change как read-only context package без scanner worker, signal ingestion runtime, recommendation, action preview, UI command path или execution authority
+- primary market live candles surface заменяет псевдографик вкладки `Рынок` на backend-owned Binance REST `uiKlines` candles для выбранного инструмента и таймфрейма без WebSocket worker, signed user data stream, BUY/SELL, action preview, order submit, UI command path или execution authority
+- cockpit open instruments strip показывает открытые/активные инструменты как компактный workspace-state в `Кокпите` без подмены их позициями, сигналами, recommendation, action preview, order submit, UI command path или execution authority
+- market chart observation explain binding показывает во вкладке `Объяснение`, какой active chart сейчас объясняется: symbol, timeframe, candles status, candle count, last close/range/volume/source/authority без scanner worker, signal ingestion runtime, recommendation, action preview, order submit, UI command path или execution authority
+- signal observation intake binding пропускает один bounded market-derived observation через `SignalIntakeService`, показывает accepted/rejected fate и blockers/warnings без scanner worker, market-wide ingestion runtime, recommendation, action preview, order submit, UI command path или execution authority
 - signals и recommendations имеют наблюдаемую судьбу
+- recommendation contracts задают read-only recommendation context без order submit, action preview, UI command path или execution authority
 - intelligence enriches decisioning, but does not bypass policy/risk/execution
 - explain может показать, откуда взялся recommendation context
 
@@ -349,6 +356,7 @@ Roadmap определяет допустимую последовательно
 Запустить первый безопасный assisted trading path.
 
 ### Содержимое
+- assisted trading foundation contract — ✅ foundation opened in `v0.5.0`
 - assisted mode semantics
 - operator request → review → confirm flow
 - explicit action preview
@@ -359,6 +367,7 @@ Roadmap определяет допустимую последовательно
 - kill-switch / hard stop integrated into assisted path
 
 ### Definition of Done
+- assisted trading foundation contract фиксирует allowed inputs / staged lifecycle / forbidden outputs без confirm/cancel command, order submit, UI command path или execution authority
 - каждая assisted action:
   - явна
   - подтверждаема

@@ -794,6 +794,91 @@ Surface не создаёт:
 - `authority = none`
 - `execution_authority = none`
 
+### II-19-A. Market Chart → Observation Explain Binding v1
+
+Начиная с `v0.4.26`, intelligence/explain surface может показывать
+read-only связь между активным chart surface и explain surface.
+
+Binding может показывать:
+
+- active symbol
+- active timeframe
+- candles status
+- candle count
+- last close
+- candle range
+- candle volume
+- freshness/source label
+
+Binding не создаёт:
+
+- scanner worker
+- signal ingestion runtime
+- recommendation
+- action preview
+- execution intent
+- order submit
+- UI command path
+- execution authority
+
+Его задача — объяснить текущий market chart context,
+а не превратить график в торговый сигнал.
+
+### II-19-B. Signal Observation Intake Binding v1
+
+Начиная с `v0.4.27`, intelligence layer получает bounded intake bridge:
+один market-derived observation из текущего runtime market truth проходит через
+`SignalIntakeService`.
+
+Binding может показывать:
+
+- primary symbol
+- intake status
+- accepted/rejected counters
+- current intake read model
+- blockers / warnings
+- signal features: price, bid/ask, spread, 24h volume
+- source label `SignalIntakeService`
+
+Binding не создаёт:
+
+- scanner worker
+- market-wide signal ingestion runtime
+- recommendation
+- action preview
+- execution intent
+- order submit
+- UI command path
+- execution authority
+
+Его задача — доказать, что market-derived observation может получить
+typed intake fate, а не превратить observation в recommendation.
+
+### II-19-C. Recommendation Contracts & 0.4.x Closure v1
+
+Начиная с `v0.4.28`, intelligence layer фиксирует read-only recommendation context contract.
+
+Contract может показывать:
+
+- context kind
+- allowed inputs
+- forbidden outputs
+- rule count
+- source label
+- authority = none
+
+Contract не создаёт:
+
+- recommendation order
+- action preview
+- execution intent
+- order submit
+- UI command path
+- execution authority
+
+Его задача — показать происхождение recommendation context,
+а не превратить context в действие.
+
 ---
 
 ## III. Что intelligence не может делать

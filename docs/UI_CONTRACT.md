@@ -1781,6 +1781,163 @@ Surface должен оставаться compact context package,
 `external_intelligence_contour` может показывать future source families,
 но не может становиться hidden second brain.
 
+### X-16. Primary Market Live Candles Surface v1
+
+Начиная с `v0.4.24`, вкладка `Рынок` обязана использовать реальный
+read-only candles surface вместо декоративного псевдографика, если backend
+вернул Binance REST `uiKlines` candles.
+
+UI может:
+
+- показывать OHLCV candles выбранного инструмента
+- переключать локальный chart timeframe в пределах supported set
+- показывать degraded/empty/disabled reason
+- показывать last close / range / candle volume
+
+UI не может:
+
+- ходить в Binance напрямую
+- открывать WebSocket или user-data stream
+- показывать BUY/SELL или click-to-trade controls
+- создавать recommendation, action preview, order submit или UI command path
+- создавать execution authority
+
+Если candles недоступны, UI обязан показать degraded/empty state,
+а не возвращаться к псевдографику как будто он является live market truth.
+
+### X-17. Cockpit Open Instruments Strip v1
+
+Начиная с `v0.4.25`, `Кокпит` обязан показывать открытые/активные инструменты
+компактно и не занимать крупный экранный блок одним дефолтным символом.
+
+UI может:
+
+- показывать список `openSymbols`
+- подсвечивать active symbol
+- отмечать primary symbol
+- показывать last price / 24h change / spread / volume
+- давать переход `Открыть график`
+
+UI не может трактовать open instrument как:
+
+- открытую позицию
+- торговый сигнал
+- recommendation
+- action preview
+- order submit
+- UI command path
+- execution authority
+
+Если open symbols отсутствуют, UI обязан безопасно fallback к active/primary symbol
+и не создавать фиктивные позиции или торговые намерения.
+
+### X-18. Market Chart → Observation Explain Binding v1
+
+Начиная с `v0.4.26`, вкладка `Объяснение` может показывать compact read-only
+binding активного графика из вкладки `Рынок`.
+
+UI может показывать:
+
+- symbol / timeframe активного графика
+- candles status
+- candle count
+- last close
+- candle range
+- candle volume
+- freshness/source label
+- authority = `ТОЛЬКО ЧТЕНИЕ`
+
+UI не может трактовать chart observation как:
+
+- торговый сигнал
+- recommendation
+- action preview
+- order submit
+- UI command path
+- execution authority
+
+Если график ещё не загружен или degraded, Explain обязан показывать это как truth,
+а не подменять optimistic signal status.
+
+### X-19. Signal Observation Intake Binding v1
+
+Начиная с `v0.4.27`, UI может показывать `signal_observation_runtime`
+как bounded signal intake fate для одного active/primary market-derived observation.
+
+UI может показывать:
+
+- intake status
+- accepted/rejected counters
+- current intake summary
+- blockers / warnings
+- authority = `ТОЛЬКО ЧТЕНИЕ`
+
+UI не может трактовать accepted intake как:
+
+- recommendation
+- action preview
+- order submit
+- UI command path
+- permission to trade
+- execution authority
+
+Если intake rejected/degraded/waiting, UI обязан показывать причину,
+а не подменять её optimistic signal status.
+
+### X-20. Recommendation Contracts & 0.4.x Closure v1
+
+Начиная с `v0.4.28`, UI может показывать recommendation context contract
+как read-only explain/audit surface.
+
+UI может показывать:
+
+- context kind
+- allowed inputs count
+- forbidden outputs count
+- rules count
+- authority = `ТОЛЬКО ЧТЕНИЕ`
+
+UI не может трактовать recommendation context как:
+
+- приказ
+- action preview
+- execution intent
+- order submit
+- UI command path
+- permission to trade
+- execution authority
+
+Если contract unavailable, UI обязан показывать unavailable state,
+а не optimistic recommendation status.
+
+### X-21. Assisted Trading Foundation Contract v1
+
+Начиная с `v0.5.0`, UI может показывать assisted trading foundation contract
+как read-only stage-entry surface.
+
+UI может показывать:
+
+- active assisted stage
+- contract mode
+- state-machine count
+- forbidden outputs count
+- rule count
+- authority = `ТОЛЬКО ЧТЕНИЕ`
+
+UI не может трактовать assisted foundation contract как:
+
+- confirm command
+- cancel command
+- action execution
+- execution intent
+- order submit
+- UI command path
+- permission to trade
+- execution authority
+
+Если assisted contract unavailable, UI обязан показывать unavailable state,
+а не optimistic confirm/submit availability.
+
 ---
 
 ## XI. UI and observability

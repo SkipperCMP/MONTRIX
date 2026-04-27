@@ -18,6 +18,9 @@ from modules.intelligence.explanation.models import (
     IntelligenceDiagnosticReason,
     IntelligenceDiagnostics,
     IntelligenceDiagnosticsResult,
+    RecommendationContextContract,
+    RecommendationContextContractResult,
+    RecommendationContractRule,
     RankedOpportunityItem,
     RankedOpportunityReadModel,
     RankedOpportunityReadModelResult,
@@ -807,6 +810,71 @@ class RankedOpportunityReadModelService:
         )
 
 
+class RecommendationContextContractService:
+    """Build read-only recommendation context contracts without action authority."""
+
+    def build_read_only_contract(self) -> RecommendationContextContractResult:
+        """Create the foundation recommendation context contract for explain/audit only."""
+
+        rules = (
+            RecommendationContractRule(
+                rule_id='recommendation_context_is_not_order',
+                label='Контекст не является приказом',
+                status='enforced',
+                detail='Recommendation context может объяснять возможность, но не создаёт order submit.',
+                authority=SIGNAL_AUTHORITY_NONE,
+            ),
+            RecommendationContractRule(
+                rule_id='recommendation_context_has_no_action_preview',
+                label='Нет action preview',
+                status='enforced',
+                detail='Contract не создаёт action preview, execution intent или UI command path.',
+                authority=SIGNAL_AUTHORITY_NONE,
+            ),
+            RecommendationContractRule(
+                rule_id='recommendation_context_requires_future_operator_gate',
+                label='Будущий operator gate обязателен',
+                status='enforced',
+                detail='Любой будущий assisted path должен идти через отдельный review/confirm gate.',
+                authority=SIGNAL_AUTHORITY_NONE,
+            ),
+        )
+
+        contract = RecommendationContextContract(
+            status='contract_ready',
+            primary_reason='RECOMMENDATION_CONTEXT_READ_ONLY_CONTRACT_READY',
+            context_kind='explain_only_recommendation_context',
+            allowed_inputs=(
+                'signal_observation_runtime',
+                'ranked_opportunities',
+                'market_context',
+                'intelligence_diagnostics',
+                'operator_readiness',
+            ),
+            forbidden_outputs=(
+                'recommendation_order',
+                'action_preview',
+                'execution_intent',
+                'order_submit',
+                'ui_command_path',
+                'execution_authority',
+            ),
+            rules=rules,
+            blockers=(),
+            warnings=('RECOMMENDATION_CONTEXT_NOT_TRADING_PERMISSION',),
+            authority=SIGNAL_AUTHORITY_NONE,
+        )
+
+        return RecommendationContextContractResult(
+            accepted=True,
+            status='contract_ready',
+            contract=contract,
+            blockers=(),
+            warnings=contract.warnings,
+            authority=SIGNAL_AUTHORITY_NONE,
+        )
+
+
 class IntelligenceDiagnosticsService:
     """Build read-only diagnostics from ranked opportunity read models."""
 
@@ -894,6 +962,7 @@ class IntelligenceDiagnosticsService:
 
 
 class Service(
+    RecommendationContextContractService,
     IntelligenceDiagnosticsService,
     RankedOpportunityReadModelService,
     IntelligenceAuditTrailService,

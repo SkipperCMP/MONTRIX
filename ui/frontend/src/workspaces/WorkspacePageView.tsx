@@ -1,4 +1,5 @@
 import type { ShellViewModel } from "../contracts/view-model";
+import type { MarketChartObservationSurface } from "../contracts/shell";
 import { OPERATOR_COCKPIT_LAYOUT } from "../contracts/layout";
 import { CockpitWorkspace } from "./CockpitWorkspace";
 import { ExplainWorkspace } from "./ExplainWorkspace";
@@ -19,14 +20,18 @@ export function pageUsesSplitMainRows(activePage: string) {
 export function WorkspacePageView({
   activePage,
   viewModel,
+  marketChartObservation,
   onOpenMarket,
+  onChartObservationChange,
   onSetPrimarySymbol,
   onSetSelectedSymbol,
   onSetWatchSymbols,
 }: {
   activePage: string;
   viewModel: ShellViewModel;
+  marketChartObservation?: MarketChartObservationSurface;
   onOpenMarket?: (symbol: string) => void;
+  onChartObservationChange?: (observation: MarketChartObservationSurface) => void;
   onSetPrimarySymbol?: (symbol: string) => void;
   onSetSelectedSymbol?: (symbol: string) => void;
   onSetWatchSymbols?: (symbols: string[]) => void;
@@ -35,9 +40,12 @@ export function WorkspacePageView({
     return (
       <CockpitWorkspace
         marketWorkspace={viewModel.marketWorkspace}
+        marketsWorkspace={viewModel.marketsWorkspace}
+        operatorMarketState={viewModel.operatorMarketState}
         systemStatusRail={viewModel.systemStatusRail}
         cockpitProjections={viewModel.cockpitProjections}
         positionsTable={viewModel.positionsTable}
+        onOpenMarket={onOpenMarket}
       />
     );
   }
@@ -68,7 +76,7 @@ export function WorkspacePageView({
   }
 
   if (activePage === "explain") {
-    return <ExplainWorkspace surface={viewModel.systemStatusRail} />;
+    return <ExplainWorkspace surface={viewModel.systemStatusRail} marketChartObservation={marketChartObservation} />;
   }
 
   if (activePage === "journal") {
@@ -96,7 +104,11 @@ export function WorkspacePageView({
 
   return (
     <section style={{ display: "grid", gap: 0, minWidth: 0 }}>
-      <MarketWorkspace surface={viewModel.marketWorkspace} compactMarket />
+      <MarketWorkspace
+        surface={viewModel.marketWorkspace}
+        compactMarket
+        onChartObservationChange={onChartObservationChange}
+      />
     </section>
   );
 }

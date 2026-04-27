@@ -58,6 +58,11 @@
 - человек явно подтверждает действие
 - без confirm execution невозможен
 
+Начиная с `v0.5.0`, Assisted Trading Foundation Contract v1 фиксирует только
+read-only stage-entry semantics. Это contract-only layer: allowed inputs и staged lifecycle
+описаны, но confirm/cancel commands, execution intent, order submit, UI command path
+и execution authority остаются закрыты.
+
 ### I-3. Bounded Auto
 Режим, в котором:
 - система может исполнять сделки без per-trade confirm

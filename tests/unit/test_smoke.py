@@ -4,7 +4,8 @@ from modules.intelligence.application.models import SignalMetricsPolicy
 from modules.intelligence.application.service import SignalMetricsService
 from modules.intelligence.context.service import MarketContextService
 from modules.intelligence.domain.service import Service as SignalMetricsDomainService
-from modules.intelligence.explanation.service import ExplanationInputsService, IntelligenceAuditTrailService, IntelligenceDiagnosticsService, RankedOpportunityReadModelService, SignalFateService
+from modules.intelligence.explanation.service import ExplanationInputsService, IntelligenceAuditTrailService, IntelligenceDiagnosticsService, RankedOpportunityReadModelService, RecommendationContextContractService, SignalFateService
+from modules.operator.application.service import AssistedTradingFoundationService
 from modules.intelligence.scoring.models import OpportunityCandidatePolicy, OpportunityScoringPolicy
 from modules.intelligence.scoring.service import OpportunityCandidateService, OpportunityScoringService
 from modules.signals.application.models import SignalIntakePolicy
@@ -43,6 +44,48 @@ def _signal_observation(**overrides) -> SignalObservation:
     )
     data.update(overrides)
     return SignalObservation(**data)
+
+
+def test_assisted_trading_foundation_contract_is_read_only_stage_entry() -> None:
+    result = AssistedTradingFoundationService().build_foundation_contract()
+
+    read_model = result.to_read_model()
+    contract = read_model['contract']
+
+    assert result.accepted is True
+    assert result.status == 'foundation_ready'
+    assert result.has_execution_authority is False
+    assert isinstance(contract, dict)
+    assert contract['stage'] == '0.5.x — Assisted Trading'
+    assert 'operator_request_preview' in contract['allowed_inputs']
+    assert 'order_submit' in contract['forbidden_outputs']
+    assert 'confirm_command' in contract['forbidden_outputs']
+    assert contract['recommendation'] is None
+    assert contract['action_preview'] is None
+    assert contract['execution_intent'] is None
+    assert contract['order_submit'] is None
+    assert contract['ui_command_path'] is None
+    assert contract['execution_authority'] == 'none'
+
+
+def test_recommendation_context_contract_is_read_only_explain_context() -> None:
+    result = RecommendationContextContractService().build_read_only_contract()
+
+    read_model = result.to_read_model()
+    contract = read_model['contract']
+
+    assert result.accepted is True
+    assert result.status == 'contract_ready'
+    assert result.has_execution_authority is False
+    assert isinstance(contract, dict)
+    assert contract['status'] == 'contract_ready'
+    assert 'signal_observation_runtime' in contract['allowed_inputs']
+    assert 'order_submit' in contract['forbidden_outputs']
+    assert contract['recommendation'] is None
+    assert contract['action_preview'] is None
+    assert contract['order_submit'] is None
+    assert contract['ui_command_path'] is None
+    assert contract['execution_authority'] == 'none'
 
 
 def test_signal_intake_accepts_read_only_market_observation() -> None:
@@ -238,6 +281,40 @@ def test_signal_source_readiness_blocks_market_when_time_sync_is_not_confirmed()
     assert items['market_derived'].primary_reason == 'SIGNAL_SOURCE_TIME_SYNC_NOT_CONFIRMED'
     assert items['indicator_derived'].readiness_status == 'blocked'
     assert items['indicator_derived'].primary_reason == 'SIGNAL_SOURCE_TIME_SYNC_NOT_CONFIRMED'
+
+
+def test_binance_ui_kline_mapper_keeps_chart_payload_read_only() -> None:
+    from modules.market.integrations.service import _ui_kline_to_chart_candle
+
+    candle = _ui_kline_to_chart_candle(
+        'BTCUSDT',
+        '1m',
+        [
+            1712580000000,
+            '84910.00',
+            '84942.00',
+            '84888.00',
+            '84928.00',
+            '22.4',
+            1712580059999,
+            '1900000.0',
+            184,
+            '10.2',
+            '866000.0',
+            '0',
+        ],
+    )
+
+    assert candle['symbol'] == 'BTCUSDT'
+    assert candle['interval'] == '1m'
+    assert candle['open_price'] == 84910.0
+    assert candle['high_price'] == 84942.0
+    assert candle['low_price'] == 84888.0
+    assert candle['close_price'] == 84928.0
+    assert candle['volume'] == 22.4
+    assert candle['quote_volume'] == 1900000.0
+    assert candle['trade_count'] == 184
+    assert candle['source'] == 'binance_rest_ui_klines'
 
 
 def test_market_context_layer_is_ready_when_runtime_market_truth_is_confirmed() -> None:
@@ -1006,6 +1083,66 @@ def test_signal_observation_runtime_surface_is_skeleton_only() -> None:
     assert len(result.items) == 4
     assert result.items[0].observation_class == 'market_observation'
     assert result.items[-1].primary_reason == 'EXTERNAL_INTELLIGENCE_SKELETON_ONLY'
+    assert result.to_read_model()['current_intake'] is None
+
+
+def test_signal_observation_runtime_binds_primary_market_to_intake() -> None:
+    from modules.signals.application.service import SignalObservationRuntimeService
+
+    result = SignalObservationRuntimeService().build_market_observation_intake(
+        primary_market={
+            'symbol': 'BTCUSDT',
+            'last_price': 64500.0,
+            'bid_price': 64499.5,
+            'ask_price': 64500.5,
+            'price_change_percent': 1.25,
+            'quote_volume': 123456789.0,
+            'updated_at': '2026-04-27T08:00:00Z',
+        },
+        market_data_ok=True,
+        time_sync_ok=True,
+        primary_reason='PRIMARY_MARKET_RUNTIME_CONFIRMED',
+        primary_symbol='BTCUSDT',
+        received_at='2026-04-27T08:00:01Z',
+    )
+
+    read_model = result.to_read_model()
+    intake = read_model['current_intake']
+
+    assert result.status == 'intake_ready'
+    assert result.mode == 'bounded_market_intake'
+    assert result.accepted_count == 1
+    assert result.rejected_count == 0
+    assert result.has_execution_authority is False
+    assert read_model['recommendation'] is None
+    assert read_model['action_preview'] is None
+    assert read_model['order_submit'] is None
+    assert read_model['ui_command_path'] is None
+    assert isinstance(intake, dict)
+    assert intake['accepted'] is True
+    assert intake['signal']['symbol'] == 'BTCUSDT'
+    assert intake['signal']['direction'] == 'watch'
+    assert intake['signal']['features']['spread_bps'] > 0
+    assert intake['execution_authority'] == 'none'
+
+
+def test_signal_observation_runtime_waits_without_market_truth() -> None:
+    from modules.signals.application.service import SignalObservationRuntimeService
+
+    result = SignalObservationRuntimeService().build_market_observation_intake(
+        primary_market=None,
+        market_data_ok=False,
+        time_sync_ok=False,
+        primary_reason='BINANCE_MARKET_DATA_UNAVAILABLE',
+        primary_symbol='BTCUSDT',
+    )
+
+    assert result.status == 'waiting_for_market_truth'
+    assert result.mode == 'bounded_market_intake'
+    assert result.accepted_count == 0
+    assert result.rejected_count == 0
+    assert result.current_intake is None
+    assert 'BINANCE_MARKET_DATA_UNAVAILABLE' in result.blockers
 
 
 def test_signal_source_readiness_includes_external_intelligence_waiting_item() -> None:

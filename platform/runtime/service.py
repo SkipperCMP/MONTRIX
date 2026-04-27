@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from platform.runtime.intelligence_surfaces import build_intelligence_runtime_surfaces
 from platform.runtime.intelligence_surfaces import ensure_foundation_intelligence_runtime_surfaces
+from modules.operator.application.service import AssistedTradingFoundationService
 from modules.risk.application.models import OwnershipReservationTruth, OwnershipSnapshot, ReadinessSnapshot
 from modules.trading.application.models import ExecutionIntentTruth, ExecutionRequest, OperatorControlTruth
 
@@ -1171,6 +1172,35 @@ def build_runtime_journal_events(runtime_payload: dict) -> list[dict]:
     return events
 
 
+def build_assisted_trading_foundation_surface() -> dict:
+    """Build the read-only stage-entry contract for assisted trading."""
+
+    result = AssistedTradingFoundationService().build_foundation_contract()
+    read_model = result.to_read_model()
+
+    return {
+        "enabled": True,
+        "status": result.status,
+        "mode": "read_only_contract",
+        "source": "platform.runtime.assisted_trading_foundation",
+        "read_model": read_model.get("contract"),
+        "blockers": tuple(result.blockers),
+        "warnings": tuple(result.warnings),
+        "authority": "none",
+        "execution_authority": "none",
+        "recommendation": None,
+        "action_preview": None,
+        "execution_intent": None,
+        "order_submit": None,
+        "ui_command_path": None,
+        "notes": [
+            "Assisted trading foundation is contract-only in v0.5.0.",
+            "No confirm/cancel endpoint, execution intent, order submit or UI command path is created.",
+            "Future assisted flow must pass policy, risk, readiness, ownership and explicit operator review gates.",
+        ],
+    }
+
+
 def build_operator_preview(container):
     """Evaluate the canonical preview gate used by read-only operator surfaces."""
 
@@ -1563,6 +1593,7 @@ def assemble_binance_read_only_runtime_payload(container) -> dict:
     payload["market_stream_snapshot_candidate"] = build_market_stream_snapshot_candidate(payload)
     payload["user_data_stream_readiness"] = build_user_data_stream_readiness(payload)
     payload["user_data_stream_runtime"] = build_user_data_stream_runtime_skeleton(payload)
+    payload["assisted_trading_foundation"] = build_assisted_trading_foundation_surface()
     payload["manual_confirm"] = build_manual_confirm_preview(container)
     payload["operator_request"] = build_operator_request_preview(container)
     payload["operator_action_flow"] = build_operator_action_flow_preview(container)
@@ -1598,6 +1629,7 @@ def assemble_binance_read_only_unavailable_payload(
     payload["market_stream_snapshot_candidate"] = build_market_stream_snapshot_candidate(payload)
     payload["user_data_stream_readiness"] = build_user_data_stream_readiness(payload)
     payload["user_data_stream_runtime"] = build_user_data_stream_runtime_skeleton(payload)
+    payload["assisted_trading_foundation"] = build_assisted_trading_foundation_surface()
     payload["manual_confirm"] = build_manual_confirm_preview(container)
     payload["operator_request"] = build_operator_request_preview(container)
     payload["operator_action_flow"] = build_operator_action_flow_preview(container)

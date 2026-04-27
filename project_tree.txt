@@ -32,6 +32,7 @@ MONTRIX/
 │   ├── PRODUCT_VISION.md
 │   ├── REAL_EXECUTION.md
 │   ├── SSOT.md
+│   ├── STRATEGY_CATALOG.md
 │   └── UI_CONTRACT.md
 ├── modules/
 │   ├── automation/
@@ -355,13 +356,12 @@ MONTRIX/
 ├── .env
 ├── .env.example
 ├── .gitignore
-├── MONTRIX-0.4.17.zip
-├── MONTRIX-0.4.18.zip
-├── MONTRIX-0.4.19.zip
-├── MONTRIX-0.4.20.zip
-├── MONTRIX-0.4.21.zip
-├── MONTRIX-0.4.22.zip
-├── MONTRIX-0.4.23.zip
+├── MONTRIX-0.4.24.zip
+├── MONTRIX-0.4.25.zip
+├── MONTRIX-0.4.26.zip
+├── MONTRIX-0.4.27.zip
+├── MONTRIX-0.4.28.zip
+├── MONTRIX-0.5.0.zip
 ├── montrix_bootstrap.py
 ├── package-lock.json
 ├── package.json

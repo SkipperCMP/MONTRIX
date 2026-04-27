@@ -498,6 +498,121 @@ class RankedOpportunityReadModelResult:
         }
 
 
+RECOMMENDATION_CONTEXT_STATUSES: tuple[str, ...] = (
+    'contract_ready',
+    'blocked',
+)
+
+
+@dataclass(frozen=True, slots=True)
+class RecommendationContractRule:
+    """One read-only rule describing what recommendation context may and may not do."""
+
+    rule_id: str
+    label: str
+    status: str
+    detail: str
+    authority: str = SIGNAL_AUTHORITY_NONE
+
+    @property
+    def has_execution_authority(self) -> bool:
+        """Recommendation contract rules are read-only and cannot execute trades."""
+
+        return False
+
+    def to_read_model(self) -> dict[str, object]:
+        """Expose the rule without action authority."""
+
+        return {
+            'rule_id': self.rule_id,
+            'label': self.label,
+            'status': self.status,
+            'detail': self.detail,
+            'authority': SIGNAL_AUTHORITY_NONE,
+            'execution_authority': SIGNAL_AUTHORITY_NONE,
+            'recommendation': None,
+            'action_preview': None,
+            'order_submit': None,
+            'ui_command_path': None,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class RecommendationContextContract:
+    """Read-only contract for future recommendation context, not a trade recommendation."""
+
+    status: str
+    primary_reason: str
+    context_kind: str
+    allowed_inputs: tuple[str, ...]
+    forbidden_outputs: tuple[str, ...]
+    rules: tuple[RecommendationContractRule, ...]
+    blockers: tuple[str, ...] = ()
+    warnings: tuple[str, ...] = ()
+    authority: str = SIGNAL_AUTHORITY_NONE
+
+    @property
+    def has_execution_authority(self) -> bool:
+        """Recommendation context contracts are read-only and cannot execute trades."""
+
+        return False
+
+    def to_read_model(self) -> dict[str, object]:
+        """Expose recommendation context contract without creating a recommendation."""
+
+        return {
+            'status': self.status,
+            'primary_reason': self.primary_reason,
+            'context_kind': self.context_kind,
+            'allowed_inputs': tuple(self.allowed_inputs),
+            'forbidden_outputs': tuple(self.forbidden_outputs),
+            'rules': tuple(rule.to_read_model() for rule in self.rules),
+            'blockers': tuple(self.blockers),
+            'warnings': tuple(self.warnings),
+            'authority': SIGNAL_AUTHORITY_NONE,
+            'execution_authority': SIGNAL_AUTHORITY_NONE,
+            'recommendation': None,
+            'action_preview': None,
+            'order_submit': None,
+            'ui_command_path': None,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class RecommendationContextContractResult:
+    """Result of building the read-only recommendation context contract."""
+
+    accepted: bool
+    status: str
+    contract: RecommendationContextContract | None
+    blockers: tuple[str, ...] = ()
+    warnings: tuple[str, ...] = ()
+    authority: str = SIGNAL_AUTHORITY_NONE
+
+    @property
+    def has_execution_authority(self) -> bool:
+        """Recommendation context contract results cannot execute trades."""
+
+        return False
+
+    def to_read_model(self) -> dict[str, object]:
+        """Expose contract result without recommendation/action authority."""
+
+        return {
+            'accepted': self.accepted,
+            'status': self.status,
+            'contract': None if self.contract is None else self.contract.to_read_model(),
+            'blockers': tuple(self.blockers),
+            'warnings': tuple(self.warnings),
+            'authority': SIGNAL_AUTHORITY_NONE,
+            'execution_authority': SIGNAL_AUTHORITY_NONE,
+            'recommendation': None,
+            'action_preview': None,
+            'order_submit': None,
+            'ui_command_path': None,
+        }
+
+
 INTELLIGENCE_DIAGNOSTIC_HEALTH_STATUSES: tuple[str, ...] = (
     'green',
     'yellow',

@@ -32,7 +32,8 @@ export function buildShellViewModel(
     marketWorkspace: focusedMarket
       ? {
           ...input.marketWorkspace,
-          symbolLine: `${focusedMarket.symbol} · 1m · Binance Spot`,
+          selectedSymbol: focusedMarket.symbol,
+          symbolLine: `${focusedMarket.symbol} · ${input.marketWorkspace.activeTimeframe} · Binance Spot`,
           marketSummary: [
             ["Последняя цена", formatNumber(focusedMarket.lastPrice)],
             [

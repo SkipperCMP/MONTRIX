@@ -120,6 +120,17 @@ export const MARKET_SUMMARY: Array<[string, string]> = [
   ["Готовность", "ГОТОВ"],
 ];
 
+export const MARKET_CANDLES = [
+  { openTimeMs: 1712580000000, closeTimeMs: 1712580059999, open: 84910, high: 84942, low: 84888, close: 84928, volume: 22.4, isClosed: true },
+  { openTimeMs: 1712580060000, closeTimeMs: 1712580119999, open: 84928, high: 84961, low: 84902, close: 84954, volume: 19.7, isClosed: true },
+  { openTimeMs: 1712580120000, closeTimeMs: 1712580179999, open: 84954, high: 84970, low: 84920, close: 84934, volume: 24.1, isClosed: true },
+  { openTimeMs: 1712580180000, closeTimeMs: 1712580239999, open: 84934, high: 84982, low: 84916, close: 84978, volume: 27.9, isClosed: true },
+  { openTimeMs: 1712580240000, closeTimeMs: 1712580299999, open: 84978, high: 85004, low: 84952, close: 84966, volume: 18.3, isClosed: true },
+  { openTimeMs: 1712580300000, closeTimeMs: 1712580359999, open: 84966, high: 85020, low: 84960, close: 85012, volume: 31.5, isClosed: true },
+  { openTimeMs: 1712580360000, closeTimeMs: 1712580419999, open: 85012, high: 85016, low: 84962, close: 84974, volume: 29.2, isClosed: true },
+  { openTimeMs: 1712580420000, closeTimeMs: 1712580479999, open: 84974, high: 85022, low: 84970, close: 85008, volume: 25.8, isClosed: true },
+];
+
 export const POSITIONS: PanelRow[] = [
   {
     c1: "Нет подтверждённых позиций",
@@ -171,13 +182,19 @@ export const SHELL_SURFACES: ShellSurfaces = {
     primarySymbol: "BTCUSDT",
     selectedSymbol: "BTCUSDT",
     watchSymbols: [],
+    openSymbols: ["BTCUSDT"],
     source: "runtime_default",
   },
   marketWorkspace: {
     title: "Рынок / Workspace",
     symbolLine: "BTCUSDT · 1m · Binance Spot",
-    timeframes: ["Tick", "1m", "5m", "15m", "1h"],
+    selectedSymbol: "BTCUSDT",
+    timeframes: ["1m", "5m", "15m", "1h", "3h"],
     activeTimeframe: "1m",
+    candles: MARKET_CANDLES,
+    candlesStatus: "ready",
+    candlesDetail: "Fallback candles only until Binance REST UIKlines runtime is available.",
+    candleSourceLabel: "ИСТОЧНИК: FALLBACK / UIKLINES ЗАГРУЗЯТСЯ С BACKEND",
     marketSummary: MARKET_SUMMARY,
   },
   marketsWorkspace: {
@@ -437,6 +454,31 @@ export const SHELL_SURFACES: ShellSurfaces = {
       sourceLabel: "ИСТОЧНИК: ДЕМО / СЕРВЕР НЕДОСТУПЕН",
       authorityLabel: "ТОЛЬКО ЧТЕНИЕ",
       detail: "Surface наблюдений сигналов ждёт серверные данные и не запускает scanner worker, signal ingestion runtime или командный путь интерфейса.",
+    },
+    recommendationContract: {
+      title: "Контракт recommendation context",
+      statusLabel: "НЕТ СЕРВЕРНЫХ ДАННЫХ",
+      statusTone: "warn",
+      contextKindLabel: "EXPLAIN ONLY",
+      allowedInputsLabel: "ожидает сервер",
+      forbiddenOutputsLabel: "order / action / command",
+      rulesLabel: "0 правил",
+      sourceLabel: "ИСТОЧНИК: ДЕМО / СЕРВЕР НЕДОСТУПЕН",
+      authorityLabel: "ТОЛЬКО ЧТЕНИЕ",
+      detail: "Surface recommendation contract ждёт серверные данные и не создаёт recommendation, action preview или order submit.",
+    },
+    assistedTradingFoundation: {
+      title: "Контракт assisted trading",
+      statusLabel: "НЕТ СЕРВЕРНЫХ ДАННЫХ",
+      statusTone: "warn",
+      stageLabel: "0.5.x",
+      modeLabel: "CONTRACT ONLY",
+      stateMachineLabel: "0 состояний",
+      forbiddenOutputsLabel: "submit / command / authority",
+      rulesLabel: "0 правил",
+      sourceLabel: "ИСТОЧНИК: ДЕМО / СЕРВЕР НЕДОСТУПЕН",
+      authorityLabel: "ТОЛЬКО ЧТЕНИЕ",
+      detail: "Surface assisted trading ждёт серверные данные и не открывает confirm/cancel, execution intent или order submit.",
     },
     externalIntelligenceContour: {
       title: "Внешний контур",

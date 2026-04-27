@@ -191,7 +191,7 @@ class SignalObservationRuntimeItem:
 
 @dataclass(frozen=True, slots=True)
 class SignalObservationRuntimeResult:
-    """Read-only runtime skeleton for future signal observations."""
+    """Read-only runtime state for signal observations and intake fate."""
 
     status: str
     mode: str
@@ -200,6 +200,11 @@ class SignalObservationRuntimeResult:
     warnings: tuple[str, ...] = ()
     next_action: str = 'Оставить наблюдения сигналов в skeleton-only режиме до отдельного runtime patch.'
     authority: str = SIGNAL_AUTHORITY_NONE
+    primary_symbol: str = 'BTCUSDT'
+    primary_reason: str = 'SIGNAL_OBSERVATION_RUNTIME_NOT_CONFIGURED'
+    current_intake: SignalIntakeResult | None = None
+    accepted_count: int = 0
+    rejected_count: int = 0
 
     @property
     def has_execution_authority(self) -> bool:
@@ -213,7 +218,12 @@ class SignalObservationRuntimeResult:
         return {
             'status': self.status,
             'mode': self.mode,
+            'primary_symbol': self.primary_symbol,
+            'primary_reason': self.primary_reason,
             'total_classes': len(self.items),
+            'accepted_count': self.accepted_count,
+            'rejected_count': self.rejected_count,
+            'current_intake': None if self.current_intake is None else self.current_intake.to_read_model(),
             'items': tuple(item.to_read_model() for item in self.items),
             'blockers': tuple(self.blockers),
             'warnings': tuple(self.warnings),

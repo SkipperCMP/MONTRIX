@@ -1,6 +1,6 @@
-# SSOT — MONTRIX v0.4.23
+# SSOT — MONTRIX v0.5.0
 
-Дата фиксации: 2026-04-25
+Дата фиксации: 2026-04-27
 Статус документа: канонический SSOT
 
 ---
@@ -13,8 +13,8 @@
 Функциональность следующих стадий может упоминаться как контекст,
 но не должна подменять собой `## Next`.
 
-- Активная стадия: 🚧 `0.4.x — Intelligence & Signal Foundation`
-- Предыдущая стадия: ✅ `0.3.x — Operator Cockpit Foundation`
+- Активная стадия: 🚧 `0.5.x — Assisted Trading`
+- Предыдущая стадия: ✅ `0.4.x — Intelligence & Signal Foundation — closed`
 - Статус проекта: operator cockpit foundation закрыт, активирован первый intelligence/signal stage; Signal Intake Contract v1, Signal Normalization & Freshness v1, Shared Signal Metrics Layer v1, Deterministic Opportunity Scoring v1, Opportunity Candidate Model v1, Signal Fate Model v1, Explanation Inputs Model v1, Intelligence Audit Trail v1 и Ranked Opportunity Read Model v1, Intelligence Diagnostics v1, Diagnostics UI Surface v1, Diagnostics UI Russian-first Validation v1, Journal Diagnostics Russian-first Follow-up v1 и Journal Runtime Events Russian-first Sweep v1 зафиксированы как read-only intelligence foundation; Shell Growth Governance v1 зафиксировал правило роста UI shell без преждевременного расширения top-level navigation
 - Режим проекта: **PRODUCT-FIRST**
 - Первая целевая биржа: **Binance**
@@ -51,6 +51,12 @@
 - time sync guard & repair assistant теперь surfaces `clock_offset_ms`, `max_allowed_offset_ms`, `absolute_offset_ms`, `repair_required`, `repair_command` и `repair_hint` для Binance read-only runtime, а `scripts/repair_time_sync_windows.ps1` даёт explicit operator/admin repair path без hidden OS mutation, UI command path, arming, REAL start, order submit или execution authority
 - signal source readiness surface теперь surfaces `market_derived`, `strategy_derived`, `indicator_derived`, `operator_research` и `external_reference` как read-only readiness classes с aggregated status `ready / partial / degraded / blocked` без запуска scanner worker, signal ingestion runtime, recommendation, action preview, UI command path или execution authority
 - market context layer теперь surfaces `regime`, `liquidity`, `volatility`, `spread`, `24h change` и `context_score` как read-only market context package для future signal sources без scanner worker, signal ingestion runtime, recommendation, action preview, UI command path или execution authority
+- primary market live candles surface теперь заменяет псевдографик вкладки `Рынок` на backend-owned Binance REST `uiKlines` свечи для выбранного инструмента и рабочего таймфрейма без WebSocket worker, signed user data stream, BUY/SELL, action preview, order submit, UI command path или execution authority
+- cockpit open instruments strip теперь показывает в `Кокпите` компактный список открытых/активных инструментов из canonical operator market state без подмены их позициями, сигналами, recommendation, action preview, UI command path или execution authority
+- market chart observation explain binding теперь связывает активный график `Рынок` с вкладкой `Объяснение`: symbol, timeframe, candles status, candle count, last close/range/volume и read-only authority видны как observation context без scanner worker, signal ingestion runtime, recommendation, action preview, UI command path, order submit или execution authority
+- signal observation intake binding теперь пропускает один bounded market-derived observation через `SignalIntakeService`, surfaces accepted/rejected fate, blockers/warnings и counters внутри `signal_observation_runtime` без scanner worker, market-wide ingestion runtime, recommendation, action preview, UI command path, order submit или execution authority
+- recommendation contracts теперь фиксируют read-only recommendation context: recommendation context ≠ order submit, action preview, execution intent, UI command path или execution authority
+- assisted trading foundation contract теперь открывает стадию `0.5.x` как read-only contract-only слой: assisted action lifecycle описан, но confirm/cancel/submit остаются закрыты, без execution intent, order submit, UI command path или execution authority
 - signal observation runtime skeleton теперь surfaces canonical observation classes как read-only `signal_observation_runtime` без scanner worker, signal ingestion runtime, recommendation, action preview, UI command path или execution authority
 - external intelligence contour foundation теперь surfaces `external_intelligence_contour` как read-only future contour для wallet/profile/user-flow intelligence без final venue selection, execution intent, order submit или execution authority
 - future venue registry foundation теперь surfaces `venue_registry` с `binance`, `bybit`, `okx`, `kraken`, `coinbase_advanced`, `hyperliquid` и research-only external venues как read-only foundation без multi-exchange execution authority
@@ -259,183 +265,35 @@
 
 ---
 
-## Назначение SSOT v0.4.23
+## Назначение SSOT v0.5.0
 
-Эта версия фиксирует **Signal Observation Runtime Skeleton v1**
-в рамках стадии `0.4.x — Intelligence & Signal Foundation`.
-Внутренний маркер этого шага: `signal observation runtime skeleton v1`.
+Эта версия фиксирует **Assisted Trading Foundation Contract v1**
+и открывает стадию `0.5.x — Assisted Trading`.
+Внутренний маркер этого шага: `assisted trading foundation contract v1`.
 
-Этот шаг добавляет backend-owned `signal_observation_runtime`,
-`external_intelligence_contour` и `venue_registry` runtime payloads
-поверх уже существующей intelligence runtime boundary.
+Этот шаг добавляет read-only assisted trading foundation contract:
+MONTRIX фиксирует allowed inputs, staged lifecycle и forbidden outputs для будущего
+operator request → review → confirm/cancel flow, но не открывает command path.
 
-Surfaces показывают compact read-only foundation для future signal/runtime growth:
+Surface показывает compact assisted truth:
 
-- `signal_observation_runtime`
-- `external_intelligence_contour`
-- `venue_registry`
+- active stage `0.5.x`
+- contract mode
+- allowed inputs
+- staged state machine
+- forbidden outputs
+- contract rules
+- authority = none
+- execution_authority = none
 
 Патч не меняет current trading authority, top-level shell или Binance submit path.
-Он не запускает scanner worker, не создаёт live ingestion runtime,
-не создаёт recommendation, action preview, order submit, execution authority, UI command path
-или automatic REAL start.
+Он не создаёт confirm command, cancel command, execution intent, order submit,
+execution authority, UI command path или automatic REAL start.
 
-Предыдущий **Signal Source Readiness Surface v1**
-остаётся зафиксированным в `v0.4.21`.
-Внутренний маркер того шага: `signal source readiness surface v1`.
+Предыдущая стадия **0.4.x — Intelligence & Signal Foundation**
+остаётся закрытой в `v0.4.28`.
 
-Предыдущий **Journal Diagnostics Russian-first Follow-up v1**
-остаётся зафиксированным в `v0.4.16` как screen-facing follow-up к Diagnostics UI Russian-first Validation v1.
-Внутренний маркер того шага: `journal diagnostics russian-first follow-up v1`.
-
-Предыдущий **Diagnostics UI Russian-first Validation v1**
-остаётся зафиксированным в `v0.4.15` как screen-facing polish/validation patch для Diagnostics UI Surface v1.
-Внутренний маркер того шага: `diagnostics ui russian-first validation v1`.
-
-Предыдущий **Diagnostics UI Surface v1**
-остаётся зафиксированным в `v0.4.14` как первый screen-facing read-only surface для intelligence diagnostics.
-Внутренний маркер того шага: `diagnostics ui surface v1`.
-
-Предыдущий **Intelligence Diagnostics v1**
-остаётся зафиксированным в `v0.4.13` как read-only diagnostic summary layer поверх ranked opportunity read model и audit evidence.
-Внутренний маркер того шага: `intelligence diagnostics v1`.
-
-Предыдущий **Adaptive Autonomy Future Contract v1**
-остаётся зафиксированным в `v0.4.12` как docs/governance patch для зрелой product target-модели MONTRIX.
-Внутренний маркер того шага: `adaptive autonomy future contract v1`.
-
-Предыдущий **External Reference Currency Governance v1**
-остаётся зафиксированным в `v0.4.11` как docs/governance patch.
-Внутренний маркер того шага: `external reference currency governance v1`.
-
-Предыдущий **Shell Growth Governance v1**
-остаётся зафиксированным в `v0.4.10` как cross-cutting UI/shell governance patch.
-Внутренний маркер того шага: `shell growth governance v1`.
-
-Предыдущий **Ranked Opportunity Read Model v1**
-остаётся зафиксированным в `v0.4.9` как первый read-only ranked opportunity surface layer поверх candidate/fate/explanation/audit foundation.
-Внутренний маркер того шага: `ranked opportunity read model v1`.
-
-Предыдущий **Intelligence Audit Trail v1**
-остаётся зафиксированным в `v0.4.8` как первый read-only audit trail layer поверх signal fate trace и explanation inputs.
-Внутренний маркер того шага: `intelligence audit trail v1`.
-
-Предыдущий **Explanation Inputs Model v1**
-остаётся зафиксированным в `v0.4.7` как первый read-only explanation-input layer поверх signal fate trace.
-Внутренний маркер того шага: `explanation inputs model v1`.
-
-Предыдущий **Signal Fate Model v1**
-остаётся зафиксированным в `v0.4.6` как первый read-only trace layer, связывающий observed → normalized → metrics_ready → scored → candidate.
-Внутренний маркер того шага: `signal fate model v1`.
-
-Предыдущий **Opportunity Candidate Model v1**
-остаётся зафиксированным в `v0.4.5` как первый отдельный read-only candidate layer поверх deterministic score/rank-bucket.
-Внутренний маркер того шага: `opportunity candidate model v1`.
-
-Предыдущий **Deterministic Opportunity Scoring v1**
-остаётся зафиксированным в `v0.4.4` как первый deterministic no-ML scoring/rank-bucket слой поверх shared signal metrics.
-Внутренний маркер того шага: `deterministic opportunity scoring v1`.
-
-Предыдущий **Shared Signal Metrics Layer v1**
-остаётся зафиксированным в `v0.4.3` как первый общий read-only metrics layer поверх нормализованных signal observations.
-Внутренний маркер того шага: `shared signal metrics layer v1`.
-
-Предыдущий **Signal Normalization & Freshness v1**
-остаётся зафиксированным в `v0.4.2` как явный слой нормализации и проверки свежести поверх первого typed read-only signal intake contract.
-Внутренний маркер того шага: `signal normalization freshness v1`.
-
-Предыдущий **Signal Intake Contract v1**
-остаётся зафиксированным в `v0.4.1` как первый typed read-only contract стадии `0.4.x — Intelligence & Signal Foundation`.
-Внутренний маркер того шага: `signal intake contract v1`.
-
-Предыдущий переход **Stage Transition to Intelligence & Signal Foundation v1**
-остаётся зафиксированным в `v0.4.0` как честный переход из `0.3.x — Operator Cockpit Foundation`
-в `0.4.x — Intelligence & Signal Foundation`.
-Внутренний маркер того шага: `stage transition to intelligence signal foundation v1`.
-
-Эта версия не открывает assisted confirm/cancel path, live signal scanner, ML layer, WebSocket worker
-и execution authority. Она развивает первый входной contract `0.4.x`:
-- `0.3.x` считается закрытой после operator cockpit, market stream readiness и user data stream runtime skeleton acceptance,
-- public market stream и user data stream surfaces из `0.3.x` остаются read-only runtime inputs/candidates,
-- intelligence/signal layer начинается с typed signal observations, source/freshness/risk-tier/explain inputs и explicit no-authority result,
-- signal normalization приводит source/symbol/venue/timeframe/token fields к canonical форме до scoring/recommendation layers,
-- signal freshness явно различает `fresh / stale / invalid`, считает lag_seconds и допускает только bounded clock-skew warning без принятия future observations,
-- shared signal metrics layer выводит liquidity / volatility / momentum / spread / freshness / confidence / risk_penalty / market_context как explanation-ready evidence до scoring/ranking,
-- deterministic opportunity scoring выводит score / rank_bucket / contributions как read-only guidance без recommendation, order submit или UI command path,
-- opportunity candidate model превращает score/rank_bucket в visible/suppressed/blocked read-only candidate record без recommendation, action preview, order submit или UI command path,
-- signal fate model связывает observed / normalized / metrics_ready / scored / candidate stages в единый read-only trace без recommendation, action preview, order submit или UI command path,
-- explanation inputs model собирает explain-ready facts / primary_reason_code / blockers / warnings из fate trace без recommendation, action preview, order submit или UI command path,
-- intelligence audit trail собирает audit records / input_summary / output_summary / authority_boundary из fate trace и explanation inputs без recommendation, action preview, order submit или UI command path,
-- ranked opportunity read model сортирует visible / suppressed / blocked candidate evidence в read-only operator guidance без recommendation, action preview, order submit или UI command path,
-- signal intake может вернуть `accepted / degraded / rejected` fate, но не может создать execution intent, order submit, strategy auto-enable или UI command path,
-- intelligence не может bypass policy / risk / readiness / ownership / manual confirm gates,
-- первые `0.4.x` patches должны быть deterministic, observable и replay/explain-friendly до любых ML/auto-trading расширений,
-- recommendation остаётся context enrichment, а не приказом на сделку.
-
-Эта версия закрепляет:
-
-- сохранение активной стадии `0.4.x — Intelligence & Signal Foundation`
-- правило, что все 7 вкладок shell:
-  - `Кокпит`
-  - `Рынок`
-  - `Портфель`
-  - `Стратегия`
-  - `Объяснение`
-  - `Журнал`
-  - `Рынки`
-  обязаны читаться как один terminal-grade продукт
-- правило, что визуальное направление MONTRIX на этой линии — **dark neon terminal**,
-  а не нейтральный generic dashboard
-- подробную фиксацию visual canon:
-  - палитры
-  - фоновых слоёв
-  - панелификации
-  - типографики
-  - таблиц
-  - графиков
-  - brand integration
-  - semantic color system
-- правило, что layout-convergence и theme-convergence должны идти от общего contract/token слоя,
-  а не от разрозненных локальных inline-styles
-- правило, что visual canon обязан существовать и в коде как explicit visual-system contract:
-  - palette tokens
-  - surface tokens
-  - semantic status tones
-  - typography contract
-  - glow / border / shadow contract
-  - table / card / chart / signal grammar
-- правило, что вкладка `Рынки` остаётся частью того же shell-family,
-  даже если у неё свой browser-specific content model
-- правило, что MONTRIX может и должен вдохновляться terminal-grade dark neon референсами,
-  но не имеет права копировать чужой бренд, authority model или runtime semantics 1:1
-- правило, что shell-рефактор должен идти поэтапно:
-  1. канон и theme contract
-  2. shell chrome foundation
-  3. workspace convergence pass
-  4. final visual polish
-- первый workspace convergence pass включал shared visual primitive
-  для workspace metric cards вместо повторяющихся локальных ad hoc реализаций
-- второй workspace convergence pass теперь расширяет shared primitive layer
-  на `workspace header`, `bullet list`, `label/value row` и `reason/action signal box`
-- `Портфель`, `Стратегия`, `Объяснение`, `Журнал`
-  теперь должны использовать не только общий token/theme слой,
-  но и общие visual primitives для повторяющихся screen-facing блоков
-- следующие shell-экраны (`Кокпит`, `Рынок`, затем `Рынки`)
-  должны продолжить rollout этого primitive-layer без разрушения их специфической композиции
-- `Кокпит` теперь дополнительно должен использовать общий page-shell rhythm:
-  - unified header summary columns
-  - unified dual-section grid
-  - shared note family вместо локального поясняющего style drift
-- `Рынок` теперь должен использовать shared workspace primitives
-  для header block, market summary cards и screen note block,
-  а не держать отдельный ad hoc visual language
-- `Портфель` теперь дополнительно должен использовать тот же page-shell rhythm,
-  что и `Кокпит`, включая unified summary band, consistent section padding и
-  shared note/signal family для operator context
-- `Рынки` теперь должны использовать shared workspace primitives
-  для browser header, screener summary, selected instrument detail и source/action signal blocks
-  при сохранении table/browser-specific layout
-- правило, что read-only / explain-first / real-data-first дисциплина остаётся неизменной
+Next: `v0.5.1 — Operator Bounded Context / Assisted Request Model v1`
 
 ---
 
@@ -547,46 +405,34 @@ Surfaces показывают compact read-only foundation для future signal/
 
 ## Next
 
-**Стадия:** 🚧 `0.4.x — Intelligence & Signal Foundation`
-
-### Цель
-Построить первый intelligence/signal foundation как наблюдаемый bounded context,
-который усиливает понимание рынка и explain, но не становится hidden execution engine.
-
-### Фокус стадии 
-Только то, что должно открыть `0.4.x` без authority drift:
-
-- typed signal intake contract для market-derived и strategy-derived observations — ✅ закрыто в `v0.4.1` как Signal Intake Contract v1
-- signal normalization и source/freshness semantics — ✅ закрыто в `v0.4.2` как Signal Normalization & Freshness v1
-- canonical signal scope normalization для source / symbol / venue / timeframe / direction / risk-tier — ✅ закрыто в `v0.4.2` как часть Signal Normalization & Freshness v1
-- shared metrics layer для liquidity / volatility / momentum / spread / market context — ✅ закрыто в `v0.4.3` как Shared Signal Metrics Layer v1
-- opportunity candidate model без execution authority — ✅ закрыто в `v0.4.5` как Opportunity Candidate Model v1
-- deterministic scoring/ranking foundation до любых ML-слоёв — ✅ закрыто в `v0.4.4` как Deterministic Opportunity Scoring v1
-- explanation inputs для рекомендаций: почему сигнал появился, из каких фактов он собран и почему может быть заблокирован — ✅ закрыто в `v0.4.7` как Explanation Inputs Model v1
-- signal fate model: observed → normalized → metrics_ready → scored → candidate_visible/candidate_suppressed/candidate_blocked — ✅ закрыто в `v0.4.6` как Signal Fate Model v1
-- ranked opportunity surfaces как read-only operator guidance — ✅ закрыто в `v0.4.9` как Ranked Opportunity Read Model v1
-- intelligence diagnostics и audit trail без скрытого auto-enable стратегий — ✅ audit trail закрыт в `v0.4.8` как Intelligence Audit Trail v1
-
-### Definition of Done для стадии `0.4.x`
-Стадия считается завершённой, если:
-
-- signals и recommendations имеют typed source / freshness / confidence / risk-tier / explanation inputs
-- intelligence enriches decisioning, но не bypass policy / risk / readiness / ownership / confirm gates
-- recommendation не является приказом и не создаёт direct exchange submit path
-- operator может увидеть, откуда взялся opportunity context и почему он пригоден или заблокирован
-- signal fate и scoring decisions наблюдаемы в journal/explain surfaces
-- первые signal contracts пригодны для replay/audit и будущего bounded autotrade path
+**Стадия:** 🚧 `0.5.x — Assisted Trading`
 
 ### Ближайший следующий шаг
-`v0.4.24 — Single-Symbol Live Observation Feed v1
+`v0.5.1 — Operator Bounded Context / Assisted Request Model v1`
+
+### Причина перехода
+`v0.5.0` открыл assisted trading stage contract-only способом:
+allowed inputs, staged lifecycle, forbidden outputs и no-authority границы зафиксированы,
+а confirm/cancel/submit остаются закрыты.
+
+### Граница текущей стадии
+`0.5.x` может готовить assisted review/confirm flow, но не может открывать hidden
+order submit, auto-trading или bypass policy/risk/readiness/manual-confirm gates.
 
 ---
 
 ## История версий (компактно)
 
+### v0.5.x — Assisted Trading
+- `v0.5.0` — выполнен Assisted Trading Foundation Contract v1 (`assisted trading foundation contract v1`): стадия `0.5.x — Assisted Trading` открыта contract-only способом; allowed inputs, staged lifecycle, forbidden outputs и contract rules зафиксированы без confirm/cancel command, execution intent, order submit, UI command path или execution authority.
+
 ### v0.4.x — Intelligence & Signal Foundation
-- `v0.4.23` — выполнен Strategy Catalog Canonical Integration v1 (`strategy catalog canonical integration v1`): `STRATEGY_CATALOG.md` добавлен как 13-й канонический документ; зафиксированы 10 стратегий с детерминированными контрактами, state machines, risk limits и observability без изменения execution authority. Обновлены `README.md`, `SSOT.md`, `ARCHITECTURE.md`, `PRODUCT_ROADMAP.md`, `GOVERNANCE.md`, `REAL_EXECUTION.md` для синхронизации с каталогом.
-- `v0.4.23` — выполнен Signal Observation Runtime Skeleton v1 + External Intelligence Contour Foundation v1 + Future Venue Registry Foundation v1 (`signal observation runtime skeleton v1`, `external intelligence contour foundation v1`, `future venue registry foundation v1`): intelligence runtime boundary теперь additionally surfaces backend-owned `signal_observation_runtime`, `external_intelligence_contour` и `venue_registry` как read-only foundation layers для future signal/runtime growth без scanner worker, live ingestion runtime, recommendation, action preview, UI command path, order submit или execution authority; Binance остаётся единственным operational execution venue, а остальные venue остаются foundation/readiness truth.
+- `v0.4.28` — выполнен Recommendation Contracts & 0.4.x Closure v1 (`recommendation contracts closure v1`): зафиксирован read-only recommendation context contract как explain/audit layer; recommendation context ≠ order submit, action preview, execution intent, UI command path или execution authority; ветка `0.4.x — Intelligence & Signal Foundation` закрыта. Исторический stage-exit marker: Next: `v0.5.0 — Assisted Trading Foundation v1`.
+- `v0.4.27` — выполнен Signal Observation Intake Binding v1 (`signal observation intake binding v1`): `signal_observation_runtime` теперь пропускает один bounded market-derived observation через `SignalIntakeService`, показывает accepted/rejected fate, blockers/warnings, current intake и counters без scanner worker, market-wide signal ingestion runtime, recommendation, action preview, UI command path, order submit или execution authority.
+- `v0.4.26` — выполнен Market Chart → Observation Explain Binding v1 (`market chart observation explain binding v1`): активный график вкладки `Рынок` теперь передаёт read-only chart observation во вкладку `Объяснение`, где visible symbol/timeframe/candles status/candle count/last close/range/volume/source/authority. Этот binding не создаёт сигнал, recommendation, action preview, order submit, UI command path или execution authority.
+- `v0.4.25` — выполнен Cockpit Open Instruments Strip v1 (`cockpit open instruments strip v1`): `Кокпит` теперь показывает компактный список открытых/активных инструментов из canonical operator market state с быстрым переходом к графику без подмены open workspace-state позициями или торговыми намерениями. Этот surface не создаёт позицию, сигнал, recommendation, action preview, order submit, UI command path или execution authority.
+- `v0.4.24` — выполнен Primary Market Live Candles Surface v1 (`primary market live candles surface v1`): вкладка `Рынок` теперь показывает реальные backend-owned Binance REST `uiKlines` свечи для выбранного инструмента и рабочего таймфрейма через read-only API route без WebSocket worker, signed user data stream, BUY/SELL, recommendation, action preview, UI command path, order submit или execution authority.
+- `v0.4.23` — выполнен Strategy Catalog Canonical Integration v1 (`strategy catalog canonical integration v1`): `STRATEGY_CATALOG.md` добавлен как 13-й канонический документ; зафиксированы 10 стратегий с детерминированными контрактами, state machines, risk limits и observability без изменения execution authority. Обновлены `README.md`, `SSOT.md`, `ARCHITECTURE.md`, `PRODUCT_ROADMAP.md`, `GOVERNANCE.md`, `REAL_EXECUTION.md` для синхронизации с каталогом. Выполнен Signal Observation Runtime Skeleton v1 + External Intelligence Contour Foundation v1 + Future Venue Registry Foundation v1 (`signal observation runtime skeleton v1`, `external intelligence contour foundation v1`, `future venue registry foundation v1`): intelligence runtime boundary теперь additionally surfaces backend-owned `signal_observation_runtime`, `external_intelligence_contour` и `venue_registry` как read-only foundation layers для future signal/runtime growth без scanner worker, live ingestion runtime, recommendation, action preview, UI command path, order submit или execution authority; Binance остаётся единственным operational execution venue, а остальные venue остаются foundation/readiness truth.
 - `v0.4.22` — выполнен Market Context Layer v1 (`market context layer v1`): intelligence runtime boundary теперь additionally surfaces backend-owned `market_context`, который показывает `regime`, `liquidity`, `volatility`, `spread`, `24h change` и `context_score` как read-only market context package для future signal sources без запуска scanner worker, signal ingestion runtime, recommendation, action preview, UI command path, order submit или execution authority.
 - `v0.4.21` — выполнен Signal Source Readiness Surface v1 (`signal source readiness surface v1`): intelligence runtime boundary теперь additionally surfaces backend-owned `signal_source_readiness`, который показывает `market_derived`, `strategy_derived`, `indicator_derived`, `operator_research` и `external_reference` как read-only readiness classes с aggregated status `ready / partial / degraded / blocked` без запуска scanner worker, signal ingestion runtime, recommendation, action preview, UI command path, order submit или execution authority.
 - `v0.4.20` — выполнен Time Sync Guard & Repair Assistant v1 (`time sync guard repair assistant v1`): Binance read-only runtime теперь surfaces offset/threshold/repair metadata, UI/runtime summaries показывают repair hint, а `scripts/repair_time_sync_windows.ps1` даёт explicit Windows admin repair path без hidden OS mutation, UI command path, arming, REAL start, order submit или execution authority.
