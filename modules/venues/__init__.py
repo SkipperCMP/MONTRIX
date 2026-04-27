@@ -1,0 +1,1 @@
+"""Venue registry bounded subsystem."""

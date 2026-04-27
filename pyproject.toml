@@ -1,0 +1,14 @@
+[build-system]
+requires = ['setuptools>=68', 'wheel']
+build-backend = 'setuptools.build_meta'
+
+[project]
+name = 'montrix'
+version = '0.4.23'
+description = 'Intelligent crypto trading terminal'
+readme = 'README.md'
+requires-python = '>=3.11'
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ['tests']

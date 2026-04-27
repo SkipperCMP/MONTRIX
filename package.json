@@ -1,0 +1,14 @@
+{
+  "name": "montrix-root",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -k -n API,UI -c green,cyan \"npm run dev:api\" \"npm run dev:ui\"",
+    "dev:api": "python -m apps.api.main",
+    "dev:ui": "npm --prefix ui/frontend run dev -- --host 127.0.0.1",
+    "build": "npm --prefix ui/frontend run build",
+    "preview": "npm --prefix ui/frontend run preview"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  }
+}
